@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="preconnect" href="https://ssl.cdn-redfin.com">
-<link rel="preconnect" href="https://a.basemaps.cartocdn.com">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
@@ -280,6 +280,8 @@ body.mapview .mapcard{height:calc(100vh - var(--bar-h) - 150px);height:calc(100s
 
 /* Map (Leaflet) */
 .leaflet-container{font:14px/1.4 var(--sans);background:var(--mapbg)}
+.leaflet-tile-pane{filter:saturate(.75) contrast(.95)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}}
 .leaflet-container a.btn{color:var(--ink)}
 .leaflet-container a.btn.pri{color:var(--bg)}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--surface);color:var(--ink);border-bottom-color:var(--line)}
@@ -486,7 +488,7 @@ footer p{margin:0;max-width:90ch}
     <h3>About the Photos &amp; Map</h3>
     <p>Photos load straight from each listing on Redfin and are the sellers’ own. Some in‑app viewers block outside images; if a gallery shows a placeholder, use <b>View Listing</b>. Pins sit at each listing’s mapped location; 2 homes in the same building are nudged apart slightly so both stay visible.</p>
     <h3>Sources</h3>
-    <p class="src">Listings, photos, sold comparables, tax records, school ratings and noise scores: <a href="https://www.redfin.com/city/11736/AZ/Mesa" translate="no">Redfin</a>, retrieved December 17, 2026. Rent figures: <span translate="no">Zillow</span> for 7 East Valley picks, elsewhere an estimate from 3,525 Redfin rental listings. Mortgage rate: <a href="https://www.freddiemac.com/pmms" translate="no">Freddie Mac PMMS</a>. Mesa share of sales under list: <a href="https://www.zillow.com/mesa-az/home-values" translate="no">Zillow Mesa home values</a>. Leasing in HOAs: <a href="https://www.azleg.gov/ars/33/01806-01.htm">A.R.S. 33‑1806.01</a>. Condo insurance average: <a href="https://insurance.com/home-and-renters-insurance/condo-insurance-in-mesa-az" translate="no">insurance.com</a>. Map: <a href="https://leafletjs.com" translate="no">Leaflet</a>, tiles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" translate="no">CARTO</a>; freeway outlines from Natural Earth.</p>
+    <p class="src">Listings, photos, sold comparables, tax records, school ratings and noise scores: <a href="https://www.redfin.com/city/11736/AZ/Mesa" translate="no">Redfin</a>, retrieved December 17, 2026. Rent figures: <span translate="no">Zillow</span> for 7 East Valley picks, elsewhere an estimate from 3,525 Redfin rental listings. Mortgage rate: <a href="https://www.freddiemac.com/pmms" translate="no">Freddie Mac PMMS</a>. Mesa share of sales under list: <a href="https://www.zillow.com/mesa-az/home-values" translate="no">Zillow Mesa home values</a>. Leasing in HOAs: <a href="https://www.azleg.gov/ars/33/01806-01.htm">A.R.S. 33‑1806.01</a>. Condo insurance average: <a href="https://insurance.com/home-and-renters-insurance/condo-insurance-in-mesa-az" translate="no">insurance.com</a>. Map: <a href="https://leafletjs.com" translate="no">Leaflet</a>, tiles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; freeway outlines from Natural Earth.</p>
    </div>
   </div>
  </div>
@@ -836,15 +838,14 @@ function popupHtml(i){const e=cur.get(i);if(!e)return '<p>Not in the current fil
 let map=null,tiles=null,fallback=false,pendingFit=true,fitKey='',mapW=0,hlId=null,lastTop=[];
 const markers=new Map(),dots=new Map(),POP={maxWidth:260,minWidth:228,autoPanPadding:[16,16]};
 const TOWNS=[['Downtown Phoenix',33.4484,-112.074],['North Phoenix',33.64,-112.07],['Glendale',33.5387,-112.186],['Tempe',33.4255,-111.94],['Scottsdale',33.4942,-111.9261],['Ahwatukee',33.3406,-111.9849],['Mesa',33.4152,-111.8315],['Gilbert',33.3528,-111.789],['Chandler',33.3062,-111.8413],['Apache Junction',33.4151,-111.5496],['Queen Creek',33.2487,-111.6343],['Fountain Hills',33.6117,-111.7174]];
-const tileUrl=()=>DARK.matches?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const tileUrl=()=>'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const lbl=(cls,text)=>L.divIcon({className:'lbl '+cls,html:`<span>${text}</span>`,iconSize:[0,0]});
 function initMap(){
  if(!window.L){$('mapmsg').textContent='The map couldn’t load. Check your internet connection, then reload the page.';$('mapmsg').hidden=false;return}
  map=L.map('lmap',{zoomSnap:.5,scrollWheelZoom:false,zoomAnimation:!RM.matches,fadeAnimation:!RM.matches,markerZoomAnimation:!RM.matches}).setView(HUB,10);
  map.on('focus click',()=>map.scrollWheelZoom.enable());map.on('blur mouseout',()=>map.scrollWheelZoom.disable());
- tiles=L.tileLayer(tileUrl(),{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ tiles=L.tileLayer(tileUrl(),{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  let ok=0,bad=0;tiles.on('tileload',()=>ok++);tiles.on('tileerror',()=>{if(++bad>=3&&!ok)useFallback()});
- DARK.addEventListener('change',()=>{if(tiles&&!fallback)tiles.setUrl(tileUrl())});
  [5,10,20].forEach(mi=>{L.circle(HUB,{radius:mi*1609.34,className:'ring',interactive:false,fill:false,weight:1.5}).addTo(map);L.marker([HUB[0]+mi/69.05,HUB[1]],{icon:lbl('ringl',mi+' mi'),interactive:false,keyboard:false}).addTo(map)});
  L.marker(HUB,{icon:L.divIcon({className:'hubwrap',html:'<span class="hub"></span><span class="hublbl">US‑60 × Loop 202</span>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-500}).addTo(map);
  new ResizeObserver(es=>{const w=es[0].contentRect.width;const was=mapW;mapW=w;if(w>0){map.invalidateSize({pan:false});if(pendingFit||!was)doFit()}}).observe($('lmap'));
