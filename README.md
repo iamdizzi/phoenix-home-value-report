@@ -1,6 +1,6 @@
-# Best-Value Homes Under $325k: Phoenix & East Valley
+# Best-Value Homes Under $325k: East Valley
 
-An interactive ranking of 90 homes for sale (listings as of December 17, 2026) across Phoenix and the East Valley, from Glendale and north Phoenix to Apache Junction and Queen Creek.
+An interactive ranking of the 300 best-value homes for sale (listings as of December 17, 2026) in the East Valley: Chandler, Gilbert, Mesa, Tempe, Queen Creek, San Tan Valley and Apache Junction.
 
 **Open the report:** https://iamdizzi.github.io/phoenix-home-value-report/
 
