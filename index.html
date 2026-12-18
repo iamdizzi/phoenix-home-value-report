@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valley best-value homes</title>
+<meta name="claude:search" content="An interactive, photo-rich ranking of 90 homes for sale under $325k across Phoenix and the East Valley (Glendale to Apache Junction and Queen Creek), scored on price versus recent comparable sales, monthly cost, long-term equity, livability, condition and location, with a suggested offer for each. Includes a street map with numbered pins, listing photo galleries, adjustable down payment, mortgage rate and priorities, comparable sales, a monthly cost breakdown, 5-year equity and rent-later numbers.">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://ssl.cdn-redfin.com">
+<link rel="preconnect" href="https://a.basemaps.cartocdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{
+ --bg:#f6f2ea;--surface:#fffdf9;--surface2:#f0e9de;--ink:#1b2530;--mute:#5a6571;--line:#e4dbcc;--line2:#cfc2ad;
+ --accent:#b84d29;--on-accent:#fff;--accent-soft:#f5dfd2;--good:#1f7a55;--good-soft:#dcefe4;--warn:#8f5400;--warn-soft:#fbecd2;--bad:#a32a3a;
+ --sky:#dfe9eb;--mapbg:#ebe6dc;--road:#c47f4c;--band:#1b2530;--band-ink:#f3eee6;--band-mute:#b9c2cb;--focus:#1d6fd6;
+ --shadow:0 1px 2px rgb(27 37 48/.06),0 6px 18px rgb(27 37 48/.07);--shadow-lg:0 2px 4px rgb(27 37 48/.06),0 14px 34px rgb(27 37 48/.12);
+ --r:16px;--bar-h:56px;--gut:clamp(16px,4vw,32px);
+ --serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ --ease-out:cubic-bezier(.23,1,.32,1);
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#0f1418;--surface:#171e24;--surface2:#1f2830;--ink:#ecf0f3;--mute:#9ea9b4;--line:#27323c;--line2:#3a4855;
+ --accent:#f08a5d;--on-accent:#1a120d;--accent-soft:#3a2419;--good:#5cc99a;--good-soft:#14302a;--warn:#f2b45a;--warn-soft:#33270f;--bad:#ff8b9b;
+ --sky:#1c2a31;--mapbg:#182026;--road:#a8744c;--band:#080c0f;--band-ink:#e9eef2;--band-mute:#9ea9b4;--focus:#7fb2ff;
+ --shadow:0 1px 2px rgb(0 0 0/.35),0 6px 18px rgb(0 0 0/.3);--shadow-lg:0 2px 4px rgb(0 0 0/.35),0 14px 34px rgb(0 0 0/.45);
+ color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+:where(body *:not(.leaflet-container *)){min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--bar-h) + 12px)}
+@media (pointer:fine){html{overscroll-behavior:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.012em;line-height:1.12;text-wrap:balance;margin:0}
+h4{margin:0;font:600 16px/1.3 var(--sans);text-wrap:balance}
+p{text-wrap:pretty}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+button,select,input{font:inherit;color:inherit}
+button,a,select,input,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left));padding-right:max(var(--gut),env(safe-area-inset-right))}
+.num{font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:70ch}
+section[id]{scroll-margin-top:calc(var(--bar-h) + 12px)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:600 15px/1.1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease,scale 120ms var(--ease-out)}
+@media (hover:hover){.btn:hover{background:var(--surface2);border-color:var(--ink)}}
+.btn:active{scale:.97}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media (hover:hover){.btn.pri:hover{background:var(--mute);border-color:var(--mute)}}
+.btn.link{border-color:transparent;background:none;color:var(--accent);padding-inline:10px}
+@media (hover:hover){.btn.link:hover{background:var(--accent-soft)}}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:14px}
+.btn svg{width:16px;height:16px;flex:none}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{scale:none}}
+
+/* Skip link + top bar */
+.skip{position:absolute;left:12px;top:-60px;z-index:2000;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}
+.skip:focus-visible{top:calc(8px + env(safe-area-inset-top))}
+.bar{position:sticky;top:0;z-index:1500;padding-top:env(safe-area-inset-top);background:rgb(246 242 234/.86);-webkit-backdrop-filter:saturate(1.3) blur(10px);backdrop-filter:saturate(1.3) blur(10px);border-bottom:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.bar{background:rgb(15 20 24/.84)}}
+.bar-in{height:var(--bar-h);display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 17px/1 var(--serif);white-space:nowrap}
+.brand svg{width:24px;height:24px;color:var(--accent)}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;overscroll-behavior-x:contain}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;display:inline-block;line-height:44px;min-height:44px;padding:0 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap;transition:background-color 150ms ease,color 150ms ease}
+@media (hover:hover){.bar nav a:hover{background:var(--surface2);color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){.bar nav a{transition:none}}
+@media (max-width:640px){.brand span,.wide{display:none}.bar-in{gap:6px}.bar nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.bar nav a{padding:0 9px;font-size:14px}}
+
+/* Hero */
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(28px,4vw,48px);background:radial-gradient(900px 380px at 85% -8%,var(--accent-soft),transparent 65%)}
+.hero-in{display:grid;gap:clamp(24px,4vw,48px);align-items:start}
+@media (min-width:980px){.hero-in{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+.eyebrow{margin:0 0 12px;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:clamp(34px,5vw,58px)}
+.lede{font-size:clamp(17px,1.6vw,19px);margin:16px 0 0;max-width:60ch;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0 0;padding:0;list-style:none}
+.stats li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stats b{display:block;font:600 clamp(26px,3vw,34px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.stats span{display:block;margin-top:6px;font-size:14px;line-height:1.35;color:var(--mute)}
+.top3h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.top3h h2{font-size:22px}
+.top3h p{margin:0;font-size:14px;color:var(--mute)}
+#top3{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.t3{display:grid;grid-template-columns:clamp(104px,30%,150px) minmax(0,1fr);gap:14px;width:100%;padding:10px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;box-shadow:var(--shadow);transition:border-color 150ms ease,scale 120ms var(--ease-out)}
+@media (hover:hover){.t3:hover{border-color:var(--line2)}}
+.t3:active{scale:.985}
+@media (prefers-reduced-motion:reduce){.t3{transition:none}.t3:active{scale:none}}
+.t3-img{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--sky) var(--house) center/34px no-repeat}
+.t3-img img{display:block;width:100%;height:100%;object-fit:cover}
+.t3-rk{position:absolute;left:6px;top:6px;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 13px/1.2 var(--sans)}
+.t3-dyn{display:grid;align-content:center;gap:2px}
+.t3-a{font:600 17px/1.25 var(--serif);overflow-wrap:anywhere}
+.t3-m,.t3-s{font-size:14px;color:var(--mute)}
+.t3-p{font-size:15px}.t3-p b{font-size:18px;color:var(--good);font-variant-numeric:tabular-nums}
+.t3-empty{padding:16px;border:1px dashed var(--line2);border-radius:var(--r);color:var(--mute)}
+
+/* Controls */
+.tune{padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.tune h2,.ranked h2,.how h2,.stepsband h2{font-size:clamp(28px,3.4vw,40px)}
+.panels{display:grid;gap:16px;margin-top:20px}
+@media (min-width:900px){.panels{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow)}
+.panel h3{font-size:21px;margin-bottom:14px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;margin-bottom:16px}
+.field>label{font-weight:500}
+.field output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.field input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--accent)}
+.money{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px}
+.money input,.minif input{width:9em;min-height:44px;padding:8px 12px;font-size:16px;border:1.5px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink)}
+select{appearance:none;-webkit-appearance:none;min-height:44px;padding:8px 36px 8px 12px;font-size:16px;border:1.5px solid var(--line2);border-radius:10px;background-color:var(--surface);color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23889099' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;cursor:pointer}
+@media (hover:hover){select:hover{border-color:var(--ink)}}
+.field select{grid-column:1/-1;width:100%}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.presets button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--surface);cursor:pointer;font-weight:600;font-size:15px;transition:background-color 150ms ease,border-color 150ms ease,scale 120ms var(--ease-out)}
+@media (hover:hover){.presets button:hover{border-color:var(--ink)}}
+.presets button:active{scale:.97}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.presets button{transition:none}.presets button:active{scale:none}}
+.wdet{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.wdet summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}
+.wdet summary::-webkit-details-marker{display:none}
+.wdet summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;rotate:-45deg;transition:rotate 150ms ease}
+.wdet[open] summary::before{rotate:45deg}
+@media (prefers-reduced-motion:reduce){.wdet summary::before{transition:none}}
+.wts{display:grid;gap:0 24px;margin-top:8px}
+@media (min-width:560px){.wts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wbar{display:grid;gap:6px;margin:4px 0 0}
+.wbar div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.wbar i{display:block;height:8px;border-radius:4px;background:var(--accent)}
+.wbar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+
+/* Rankings */
+.ranked{padding:clamp(28px,4vw,48px) 0 clamp(40px,5vw,64px);border-top:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin:18px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0;flex-basis:100%}
+.chips legend,.sel>span{font-size:13px;font-weight:600;color:var(--mute);padding:0;margin-bottom:4px}
+.chips legend{float:left;width:100%}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line2);border-radius:999px;background:var(--surface);cursor:pointer;font-weight:500;transition:border-color 150ms ease}
+@media (hover:hover){.chip:hover{border-color:var(--ink)}}
+.chip:has(input:checked){border-color:var(--ink)}
+.chip input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}}
+.sel{display:grid}
+@media (max-width:640px){.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chips{grid-column:1/-1;flex-wrap:nowrap;gap:6px}.chip{padding:0 10px;gap:6px;font-size:15px}.sel select{width:100%}}
+.split{display:grid;gap:20px}
+.mapcol{display:none;scroll-margin-top:calc(var(--bar-h) + 8px)}
+@media (min-width:1100px){.split{grid-template-columns:minmax(0,1fr) minmax(380px,41%);align-items:start}.mapcol{display:block;position:sticky;top:calc(var(--bar-h) + 12px)}.mapcard{height:calc(100vh - var(--bar-h) - 24px);height:calc(100svh - var(--bar-h) - 24px)}}
+body.mapview .listcol{display:none}
+body.mapview .mapcol{display:block}
+body.mapview .mapcard{height:calc(100vh - var(--bar-h) - 150px);height:calc(100svh - var(--bar-h) - 150px);min-height:360px}
+.mapcard{position:relative;isolation:isolate;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--mapbg);box-shadow:var(--shadow)}
+#lmap{flex:1;min-height:0;background:var(--mapbg)}
+.maplegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:10px 14px;list-style:none;font-size:13px;color:var(--mute);background:var(--surface);border-top:1px solid var(--line)}
+.maplegend li{display:flex;align-items:center;gap:6px}
+.maplegend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.maplegend i.hot{background:var(--accent)}.maplegend i.dotk{width:8px;height:8px;background:var(--mute)}.maplegend i.hubk{border-radius:0;width:12px;height:2px;background:var(--accent);box-shadow:0 0 0 0 transparent}
+.mapmsg{position:absolute;z-index:1000;left:10px;right:10px;bottom:68px;margin:0;padding:6px 10px;font-size:12px!important;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;box-shadow:var(--shadow)}
+.fab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1400;display:none;translate:-50% 0;min-height:48px;padding:12px 20px;gap:8px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:600 15px/1 var(--sans);box-shadow:var(--shadow-lg);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.fab svg{width:18px;height:18px}
+.fab.show{opacity:1;transform:none;pointer-events:auto}
+.fab:active{transform:scale(.97)}
+@media (max-width:1099.98px){.fab{display:inline-flex;align-items:center}}
+@media (prefers-reduced-motion:reduce){.fab{transition:none;transform:none}.fab:active{transform:none}}
+
+/* Cards */
+#list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.card{container:card/inline-size;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.card:nth-child(n+26){content-visibility:auto;contain-intrinsic-size:auto 900px}
+@media (min-width:700px){.card:nth-child(n+26){contain-intrinsic-size:auto 560px}}
+.card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity 150ms ease}
+@media (hover:hover) and (pointer:fine){.card:hover::after{opacity:1}}
+@media (prefers-reduced-motion:reduce){.card::after{transition:none}}
+.card.pinhl{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.c-main{display:grid;gap:14px;padding:12px}
+@container card (min-width:640px){.c-main{grid-template-columns:300px minmax(0,1fr);gap:20px;padding:14px}}
+.gal{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--sky);align-self:start}
+.track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;display:block;-webkit-user-drag:none;user-select:none}
+.gal .rank{position:absolute;left:10px;top:10px;min-width:36px;height:30px;padding:0 10px;display:grid;place-items:center;border-radius:999px;background:var(--ink);color:var(--bg);font:700 14px/1 var(--sans);font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgb(0 0 0/.25)}
+.card.top .gal .rank{background:var(--accent);color:var(--on-accent)}
+.gal .count{position:absolute;right:10px;bottom:10px;padding:4px 9px;border-radius:999px;background:rgb(17 22 27/.72);color:#fff;font:600 12px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.gal .nav{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/.92);color:#1b2530;cursor:pointer;box-shadow:0 1px 4px rgb(0 0 0/.25);opacity:0;transition:opacity 150ms ease,scale 120ms var(--ease-out)}
+.gal .nav::before{content:"";position:absolute;inset:-6px}
+.gal .nav svg{width:16px;height:16px}
+.gal .prev{left:8px}.gal .next{right:8px}
+.gal .nav:active{scale:.92}
+.gal:focus-within .nav{opacity:1}
+@media (hover:hover) and (pointer:fine){.gal:hover .nav{opacity:1}}
+@media (hover:none){.gal .nav{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.gal .nav{transition:none}.gal .nav:active{scale:none}}
+.gal .ph{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:6px;padding:16px;text-align:center;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,var(--sky),var(--surface2))}
+.gal .ph svg{width:40px;height:40px;color:var(--mute)}
+.gal .ph span{font-size:14px;color:var(--mute)}
+.gal .ph b{color:var(--accent);font-weight:600}
+.gal.off .track,.gal.off .nav,.gal.off .count{display:none}
+.gal.off .ph{display:grid}
+@media (hover:hover){.gal .ph:hover b{text-decoration:underline}}
+.c-body{display:grid;gap:12px;align-content:start}
+.c-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.c-head h3{font-size:clamp(20px,2.2vw,23px);overflow-wrap:anywhere}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.score{--s:0;flex:none;position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--s)*1%),var(--line) 0)}
+.score::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--surface)}
+.score b{position:relative;font:700 18px/1 var(--sans);font-variant-numeric:tabular-nums}
+.score small{position:absolute;bottom:-17px;left:50%;translate:-50% 0;font-size:11px;color:var(--mute);white-space:nowrap}
+.px{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.px div{display:grid}
+.px span{font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.px b{font:700 22px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.px .off b{color:var(--good)}
+.px svg{width:18px;height:18px;color:var(--mute);margin-top:14px}
+.gapb{margin:0 0 0 auto;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--surface2);font-variant-numeric:tabular-nums}
+.gapb.good{background:var(--good-soft);color:var(--good)}.gapb.bad{background:var(--warn-soft);color:var(--warn)}
+@container card (max-width:480px){.gapb{margin-left:0}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.kp div{background:var(--surface);padding:8px 10px}
+.kp dt{font-size:12px;color:var(--mute)}
+.kp dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container card (max-width:480px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.why{margin:0;max-width:72ch}
+.fac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.fac div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;font-size:13px}
+.fac span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fac em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.fac i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.fac i b{display:block;height:100%;border-radius:3px;background:var(--accent)}
+@container card (max-width:400px){.fac{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--surface2)}
+.tags li.warn{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+.c-det{display:grid;gap:22px;padding:18px 16px 20px;border-top:1px solid var(--line)}
+.c-det[hidden]{display:none}
+@container card (min-width:720px){.c-det{grid-template-columns:repeat(2,minmax(0,1fr));padding:20px}}
+.c-det.anim{animation:det-in 220ms var(--ease-out)}
+@keyframes det-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.c-det.anim{animation:none}}
+.blk{display:grid;gap:8px;align-content:start}
+.blk.full{grid-column:1/-1}
+.blk p{margin:0}
+.vbar{position:relative;height:40px;margin-top:4px;border-radius:8px;background:var(--surface2)}
+.vbar .rg{position:absolute;top:12px;height:16px;border-radius:4px;background:var(--good-soft);outline:1.5px solid var(--good);outline-offset:-1.5px}
+.vbar .mk{position:absolute;top:4px;width:4px;height:32px;margin-left:-2px;border-radius:2px}
+.mk.fv,.vkey .fv::before{background:var(--good)}.mk.ask,.vkey .ask::before{background:var(--ink)}.mk.off,.vkey .off::before{background:var(--accent)}
+.vkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:14px}
+.vkey li{display:flex;align-items:center;gap:6px}
+.vkey li::before{content:"";width:10px;height:10px;border-radius:2px}
+.vkey span{color:var(--mute)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:7px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+@container card (max-width:520px){.tbl table{font-size:13px}.tbl th,.tbl td{padding:6px 7px}.tbl td:first-child{white-space:normal}}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font-weight:600;color:var(--mute);background:var(--surface2)}
+.tbl td.n,.tbl th.n{text-align:end;font-variant-numeric:tabular-nums}
+.cost{display:grid;gap:6px}
+.cost div{display:grid;grid-template-columns:9em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.cost i{display:block;height:10px;border-radius:5px;background:var(--line2)}
+.cost i.eq{background:var(--good)}
+.cost em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+.minif{display:flex;flex-wrap:wrap;gap:10px}
+.minif label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.minif input{width:7.5em}
+.note{font-size:14px;color:var(--mute)}
+.more{display:flex;justify-content:center;margin-top:20px}
+.empty{padding:28px 20px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r);display:grid;gap:12px;justify-items:center}
+.empty p{margin:0;color:var(--mute)}
+
+/* Map (Leaflet) */
+.leaflet-container{font:14px/1.4 var(--sans);background:var(--mapbg)}
+.leaflet-container a.btn{color:var(--ink)}
+.leaflet-container a.btn.pri{color:var(--bg)}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--surface);color:var(--ink);border-bottom-color:var(--line)}
+.leaflet-control-attribution{background:rgb(255 253 249/.82)!important;color:var(--mute)}
+@media (prefers-color-scheme:dark){.leaflet-control-attribution{background:rgb(23 30 36/.82)!important}}
+.leaflet-control-attribution a{color:var(--accent)}
+.leaflet-popup-content-wrapper{border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg)}
+.leaflet-popup-tip{background:var(--surface)}
+.leaflet-popup-content{margin:12px}
+.leaflet-container a.leaflet-popup-close-button{top:6px;right:6px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.25);font:20px/30px var(--sans);color:var(--ink)}
+.pinwrap{background:none;border:0}
+.pinwrap:focus-visible{outline:none}
+.pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px/1 var(--sans);border:2px solid var(--surface);box-shadow:0 1px 4px rgb(0 0 0/.35);transform-origin:center;transition:transform 150ms ease}
+.pin.hot{background:var(--accent);color:var(--on-accent)}
+.pinwrap.hl .pin{transform:scale(1.22)}
+@media (hover:hover){.pinwrap:hover .pin{transform:scale(1.22)}}
+.pinwrap:focus-visible .pin{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pin{transition:none}}
+.dot{fill:var(--mute);fill-opacity:.75;stroke:var(--surface);stroke-width:1.5}
+.dot.hl{fill:var(--accent);fill-opacity:1}
+.ring{fill:none;stroke:var(--accent);stroke-opacity:.55;stroke-dasharray:5 6}
+.road{fill:none;stroke:var(--road);stroke-opacity:.55;stroke-linecap:round}
+.road.fwy{stroke-opacity:.85}
+.hubwrap,.lbl{background:none;border:0}
+.hub{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:3px solid var(--accent);background:var(--surface)}
+.hublbl,.lbl span{position:absolute;white-space:nowrap;font:600 12px/1 var(--sans);color:var(--ink);text-shadow:0 0 3px var(--surface),0 0 3px var(--surface),0 0 6px var(--surface)}
+.hublbl{left:14px;top:-6px}
+.lbl span{translate:-50% -50%;color:var(--mute)}
+.lbl.ringl span{color:var(--accent)}
+.lbl.town span{font-size:13px;color:var(--ink);opacity:.7}
+.lbl.shield span{padding:2px 5px;border-radius:4px;background:var(--surface);border:1px solid var(--road);color:var(--ink);font-size:11px;text-shadow:none}
+.pop{display:grid;gap:3px;width:228px}
+.pop-img{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--sky);margin-bottom:6px}
+.pop-img:empty,.pop-img.noimg{display:none}
+.pop-img img{display:block;width:100%;height:100%;object-fit:cover}
+.pop p{margin:0}
+.pop-rk{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.02em;text-transform:uppercase}
+.pop-a{font:600 16px/1.25 var(--serif)}
+.pop-c,.pop-sub{color:var(--mute);font-size:13px}
+.pop-px b{color:var(--good);font-variant-numeric:tabular-nums}
+.pop-acts{display:flex;gap:6px;margin-top:8px}
+
+/* Next steps + method */
+.stepsband{background:var(--band);color:var(--band-ink);padding:clamp(36px,5vw,64px) 0}
+.steps{display:grid;gap:20px 28px;margin:24px 0 0;padding:0;list-style:none;counter-reset:s}
+@media (min-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps li{counter-increment:s;padding-top:14px;border-top:2px solid var(--accent)}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font:600 14px/1 var(--sans);color:var(--accent);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.steps h3{font-size:20px;margin-bottom:6px}
+.steps p{margin:0;color:var(--band-mute)}
+.how{padding:clamp(36px,5vw,64px) 0}
+.hgrid{display:grid;gap:8px 48px;margin-top:12px}
+@media (min-width:900px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hgrid h3{font-size:20px;margin:22px 0 6px}
+.hgrid p,.hgrid li{max-width:70ch}
+.hgrid ul{padding-left:20px;margin:8px 0}
+.hgrid li{margin-bottom:6px}
+.src{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:24px 0 calc(28px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
+footer p{margin:0;max-width:90ch}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to Content</a>
+<header class="bar">
+ <div class="wrap bar-in">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home Value Report</span></a>
+  <nav aria-label="Sections"><a href="#tune"><span class="wide">Your&nbsp;</span>Numbers</a><a href="#ranked">Rankings<span class="wide">&nbsp;&amp;&nbsp;Map</span></a><a href="#next">Before You Offer</a><a href="#method">Method</a></nav>
+ </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="h1">
+ <div class="wrap hero-in">
+  <div>
+   <p class="eyebrow">Phoenix &amp; East Valley · Listings as of December&nbsp;17, 2026</p>
+   <h1 id="h1">Best-Value Homes Under $325k Across Phoenix &amp; the East Valley</h1>
+   <p class="lede">Every house, townhome and condo with 2+ bedrooms listed at any price up to $325k, from Glendale and north Phoenix to Apache Junction and Queen Creek, was checked against a year of nearby sales and ranked for 2 people who will live in it and pay the mortgage. <span id="lede-gap"></span> Price matters most here: a great deal can outrank a closer location.</p>
+   <ul class="stats">
+    <li><b>1,440</b><span>listings checked at $325k or less</span></li>
+    <li><b>90</b><span>ranked here, from 1,237 eligible homes</span></li>
+    <li><b>±8%</b><span>typical miss of the value estimates, tested on 1,159 real sales</span></li>
+    <li><b id="f-rate">7.23%</b><span>30‑year rate used (Freddie Mac average, Dec&nbsp;10)</span></li>
+   </ul>
+  </div>
+  <div>
+   <div class="top3h"><h2>Top 3 With Your Settings</h2><p>Tap one for its full analysis</p></div>
+   <ol id="top3"></ol>
+  </div>
+ </div>
+</section>
+
+<section class="tune" id="tune" aria-labelledby="tune-h">
+ <div class="wrap">
+  <h2 id="tune-h">Your Numbers &amp; Priorities</h2>
+  <p class="hint">Change anything here and every score, cost and ranking on the page updates instantly.</p>
+  <div class="panels">
+   <div class="panel">
+    <h3>The Money</h3>
+    <div class="field"><label for="down">Down payment (gift from Dad)</label><output id="o-down" for="down"></output>
+     <div class="money"><span aria-hidden="true">$</span><input id="down" name="down" type="number" inputmode="numeric" autocomplete="off" min="0" max="200000" step="1000" value="25000"></div>
+     <input id="down-r" name="down-range" type="range" autocomplete="off" min="0" max="80000" step="1000" value="25000" aria-label="Down payment slider">
+    </div>
+    <div class="field"><label for="rate">Mortgage rate, 30‑year fixed</label><output id="o-rate" for="rate"></output>
+     <input id="rate" name="rate" type="range" autocomplete="off" min="5" max="9" step="0.01" value="7.23"></div>
+    <div class="field"><label for="grow">Home value growth per year (5‑year view)</label><output id="o-grow" for="grow"></output>
+     <input id="grow" name="grow" type="range" autocomplete="off" min="-2" max="6" step="0.5" value="2"></div>
+    <div class="field"><label for="basis">Price used for costs and scores</label>
+     <select id="basis" name="basis" autocomplete="off"><option value="offer" selected>Suggested offer (what’s likely to be accepted)</option><option value="list">Asking price</option></select></div>
+    <p class="hint">Under 20% down adds mortgage insurance (PMI, 0.6% of the loan a year). Closing costs are assumed at 3% of price. Property tax comes from each listing’s tax record.</p>
+   </div>
+   <div class="panel">
+    <h3>What Matters Most</h3>
+    <div class="presets" role="group" aria-label="Priority presets">
+     <button type="button" data-p="bal" aria-pressed="true">Balanced</button><button type="button" data-p="deal" aria-pressed="false">Best Deal</button><button type="button" data-p="cheap" aria-pressed="false">Lowest Monthly</button><button type="button" data-p="eq" aria-pressed="false">Long‑Term Equity</button><button type="button" data-p="near" aria-pressed="false">Near the 60/202</button>
+    </div>
+    <div class="wbar" id="wbar" aria-label="Current weights"></div>
+    <details class="wdet">
+     <summary>Fine‑Tune the 6 Weights</summary>
+     <div class="wts">
+      <div class="field"><label for="w-v">Price vs. fair value</label><output id="o-v" for="w-v"></output><input id="w-v" name="w-v" type="range" autocomplete="off" min="0" max="60" step="1" value="35"></div>
+      <div class="field"><label for="w-c">Monthly cost</label><output id="o-c" for="w-c"></output><input id="w-c" name="w-c" type="range" autocomplete="off" min="0" max="60" step="1" value="20"></div>
+      <div class="field"><label for="w-e">Long‑term equity</label><output id="o-e" for="w-e"></output><input id="w-e" name="w-e" type="range" autocomplete="off" min="0" max="60" step="1" value="15"></div>
+      <div class="field"><label for="w-l">Livability for 2 adults</label><output id="o-l" for="w-l"></output><input id="w-l" name="w-l" type="range" autocomplete="off" min="0" max="60" step="1" value="12"></div>
+      <div class="field"><label for="w-k">Condition and risk</label><output id="o-k" for="w-k"></output><input id="w-k" name="w-k" type="range" autocomplete="off" min="0" max="60" step="1" value="10"></div>
+      <div class="field"><label for="w-o">Location</label><output id="o-o" for="w-o"></output><input id="w-o" name="w-o" type="range" autocomplete="off" min="0" max="60" step="1" value="8"></div>
+     </div>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="ranked" id="ranked" aria-labelledby="rank-title">
+ <div class="wrap">
+  <h2 id="rank-title">Top 25, Ranked</h2>
+  <p class="hint">Each home scores 0–100 on 6 factors, combined with your weights. Swipe the photos, or open <b>Full Analysis</b> for comparable sales, the monthly cost breakdown, the 5‑year equity view and rent‑it‑later numbers.</p>
+  <div class="filters">
+   <fieldset class="chips"><legend>Type</legend>
+    <label class="chip"><input type="checkbox" id="t-S" name="type-house" checked>Houses</label><label class="chip"><input type="checkbox" id="t-T" name="type-townhome" checked>Townhomes</label><label class="chip"><input type="checkbox" id="t-C" name="type-condo" checked>Condos</label>
+   </fieldset>
+   <label class="sel"><span>Baths</span><select id="minba" name="minba" autocomplete="off"><option value="0">Any</option><option value="1.5">1.5+</option><option value="2" selected>2+</option></select></label>
+   <label class="sel"><span>HOA</span><select id="maxhoa" name="maxhoa" autocomplete="off"><option value="9999">Any</option><option value="300">≤ $300/mo</option><option value="250">≤ $250/mo</option><option value="150">≤ $150/mo</option></select></label>
+   <label class="sel"><span>Price</span><select id="maxp" name="maxp" autocomplete="off"><option value="325000">Any (to $325k)</option><option value="250000">≤ $250k</option><option value="200000">≤ $200k</option><option value="150000">≤ $150k</option></select></label>
+   <label class="sel"><span>Area</span><select id="area" name="area" autocomplete="off"><option value="all">All areas</option><option value="ev">East Valley</option><option value="ts">Tempe &amp; Scottsdale area</option><option value="px">Phoenix &amp; Glendale</option></select></label>
+   <label class="sel"><span>Distance to 60/202</span><select id="maxd" name="maxd" autocomplete="off"><option value="99">Any</option><option value="25">≤ 25 mi</option><option value="15">≤ 15 mi</option><option value="8">≤ 8 mi</option></select></label>
+   <label class="sel"><span>Sort</span><select id="sort" name="sort" autocomplete="off"><option value="s">Score</option><option value="gap">Most below value</option><option value="tot">Lowest monthly</option><option value="p">Lowest asking price</option><option value="d">Closest</option></select></label>
+  </div>
+  <div class="split">
+   <div class="listcol">
+    <ol id="list"></ol>
+    <div class="more"><button type="button" class="btn" id="showall" aria-expanded="false">Show All Ranked Homes</button></div>
+   </div>
+   <div class="mapcol" id="mapcol">
+    <div class="mapcard" id="mapcard" role="region" aria-label="Map of ranked homes">
+     <div id="lmap"></div>
+     <p class="mapmsg" id="mapmsg" hidden>This viewer blocks street map tiles, so only freeways are drawn. The hosted page shows the full map.</p>
+     <ul class="maplegend"><li><i class="hot"></i>Top 5</li><li><i></i>Ranks 6–25</li><li><i class="dotk"></i>Other matches</li><li><i class="hubk"></i>Rings: 5, 10, 20&nbsp;mi from US‑60 × Loop 202</li></ul>
+    </div>
+   </div>
+  </div>
+ </div>
+ <button type="button" class="fab" id="viewbtn" aria-controls="mapcol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 2.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13"/></svg><span>Show Map</span></button>
+</section>
+
+<section class="stepsband" id="next" aria-labelledby="next-h">
+ <div class="wrap">
+  <h2 id="next-h">Before You Make an Offer</h2>
+  <ol class="steps">
+   <li><h3>Get Pre‑Approved With the Gift in Writing</h3><p>Lenders accept a parent’s down payment on a home you’ll live in, but want a signed gift letter and a paper trail for the money. Ask about FHA (3.5% down) as well as conventional loans.</p></li>
+   <li><h3>Check the Condo Can Be Financed</h3><p>Many picks are condos or townhomes. Ask the lender to confirm the complex is FHA‑approved or “warrantable” for a conventional loan before you write an offer.</p></li>
+   <li><h3>Read the HOA Papers</h3><p>Look at the budget, reserves, any special assessments and the leasing rules. In Arizona an owner may rent the home out unless the community’s declaration forbids it, so check this if renting it later is a backup plan.</p></li>
+   <li><h3>Inspect the Expensive Parts</h3><p>A/C age (units last roughly 12–15 years here), water heater, the roof if the HOA doesn’t cover it, and plumbing in 1978–1995 builds, when polybutylene pipe was common.</p></li>
+   <li><h3>Ask for Money Back</h3><p>Over half of Mesa homes sell under asking. Several of these sellers already offer closing‑cost help or have cut the price many times; ask for credits toward a rate buydown.</p></li>
+   <li><h3>Price the Running Costs</h3><p>Get an insurance quote and the last 12 months of electric bills, and check for leased solar, which you would have to take over.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="how" id="method" aria-labelledby="method-h">
+ <div class="wrap">
+  <h2 id="method-h">How Each Home Was Scored</h2>
+  <div class="hgrid">
+   <div>
+    <h3>6 Factors, Each Scored 0–100</h3>
+    <ul>
+     <li><b>Price vs. fair value.</b> Fair value comes from the 8 most similar sales within 3&nbsp;miles in the last 12 months, weighted toward the same complex, size, bedrooms, baths, age and recency, then adjusted for size, bath, bedroom, lot and HOA differences. Estimated fix‑up costs from the photo review are added to the price before comparing.</li>
+     <li><b>Suggested offer.</b> Starts from how far under asking these listings typically sell (Redfin: about 2.3% for houses, 3.2% for townhomes, 4.2% for condos), then asks for more after a long time on the market, repeated price cuts or a failed deal, and less for fresh listings priced well under value. Short sales and HUD homes are bid near asking. The offer never goes above the fair‑value estimate. By default, every cost and score uses the offer price.</li>
+     <li><b>Monthly cost.</b> Your full payment (principal, interest, tax, insurance, PMI, HOA, upkeep) and the part of it that isn’t building equity.</li>
+     <li><b>Long‑term equity.</b> Houses with land hold value best, then townhomes, then condos; high HOA dues and very old buildings count against.</li>
+     <li><b>Livability for 2 adults.</b> 2 full baths, split bedrooms, size, garage, a loft or office, a 3rd bedroom.</li>
+     <li><b>Condition and risk.</b> Updates in the listing and in the photos (reviewed for the top homes), and short‑sale, leased‑solar and fixer risk.</li>
+     <li><b>Location.</b> Distance to the US‑60 / Loop 202 interchange (full credit within 2&nbsp;miles, none beyond 24), quiet streets and nearby school ratings.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>What Was Left Out</h3>
+    <p>Of 1,440 listings at $325k or less with 2+ bedrooms, 154 are in age‑restricted 55+ communities (Fountain of the Sun, Sunland Village, Dreamland Villa, Leisure World, Sun Lakes and others) and were removed, as were 7 mobile or manufactured homes, a co‑op, and about 30 sales you couldn’t finance or move into: cash‑only foreclosures, auctions, fire damage and a seller leaseback. That left 1,237. This page ranks the top 90; the rest score lower on value.</p>
+    <h3>How Accurate the Value Estimates Are</h3>
+    <p>The method was tested by hiding 1,159 homes that sold since July and estimating each one from the sales before it. After correcting a bias toward overvaluing cheap single‑family houses (about 11%), the typical miss was about 9% for houses, 7% for townhomes and 8% for condos, with 56–65% of estimates within 10%. Condos with no recent sale in their own complex get less credit for a discount. The model can’t see condition beyond the photos, so an inspection and the appraisal still decide.</p>
+    <h3>Fixed Assumptions</h3>
+    <p>Insurance $1,500 a year for houses, $1,100 for townhomes ($650 if the HOA insures the building), $650 for condos. Upkeep 1% of price a year for houses and 0.5% for attached homes, plus 0.2% for buildings over 40 years old. Rent‑later figures start at 5% vacancy and 8% management; you can change them per home.</p>
+    <h3>About the Photos &amp; Map</h3>
+    <p>Photos load straight from each listing on Redfin and are the sellers’ own. Some in‑app viewers block outside images; if a gallery shows a placeholder, use <b>View Listing</b>. Pins sit at each listing’s mapped location; 2 homes in the same building are nudged apart slightly so both stay visible.</p>
+    <h3>Sources</h3>
+    <p class="src">Listings, photos, sold comparables, tax records, school ratings and noise scores: <a href="https://www.redfin.com/city/11736/AZ/Mesa" translate="no">Redfin</a>, retrieved December 17, 2026. Rent figures: <span translate="no">Zillow</span> for 7 East Valley picks, elsewhere an estimate from 3,525 Redfin rental listings. Mortgage rate: <a href="https://www.freddiemac.com/pmms" translate="no">Freddie Mac PMMS</a>. Mesa share of sales under list: <a href="https://www.zillow.com/mesa-az/home-values" translate="no">Zillow Mesa home values</a>. Leasing in HOAs: <a href="https://www.azleg.gov/ars/33/01806-01.htm">A.R.S. 33‑1806.01</a>. Condo insurance average: <a href="https://insurance.com/home-and-renters-insurance/condo-insurance-in-mesa-az" translate="no">insurance.com</a>. Map: <a href="https://leafletjs.com" translate="no">Leaflet</a>, tiles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" translate="no">CARTO</a>; freeway outlines from Natural Earth.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><p>Not financial or legal advice. Values are model estimates; verify every listing, price and HOA detail with an agent, lender and inspector before acting.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const H=[["8024 N 48th Ln","Glendale","85302","T",189000,3,2,1244,1502,1982,82,264,33.5543,-112.1642,"TERRACE GREEN","Glendale/8024-N-48th-Ln-85302/home/26964480","pool,tenant",1,"",0,"",189000,0,"2017:114000",7,9.9,0,674,244000,233000,249000,8,0.08,7,1675,0,-1],
+["10411 N 11th Ave #37","Phoenix","85021","T",164900,2,2,943,760,1980,66,245,33.5811,-112.0861,"VILLA DE LA MONTAN","Phoenix/10411-N-11th-Ave-85021/unit-37/home/28384764","pool",1,"",0,"roof repair and replacement, insurance, sewer, gro",169900,1,"2019:109000",6,9,0,298,200000,163000,244000,8,0.68,2,1300,7,1000],
+["3524 W Dunlap Ave #129","Phoenix","85051","T",125000,2,2,1212,59,1974,29,300,33.5686,-112.1365,"Dunlap Condominium","Phoenix/3524-W-Dunlap-Ave-85051/unit-129/home/28415916","",0,"",0,"roof repair and replacement, sewer, pest control, ",125000,0,"2014:50000",7,9.6,0,457,151000,130000,209000,8,0.54,1,1400,6.5,2000],
+["205 N 74th St #264","Mesa","85207","C",199900,2,2,1150,1425,2000,30,300,33.4196,-111.672,"SUN VALLEY VILLAS","Mesa/205-N-74th-St-85207/unit-264/home/28108122","loft,pool,short",0,"",0,"roof repair and replacement, insurance, sewer, cab",199900,0,"2022:305000",4.7,9.9,0,746,237000,217000,242000,8,0.18,7,1925,7,2000],
+["1022 E Romley Ave","Phoenix","85040","S",199900,4,1,1130,3615,1987,6,0,33.402,-112.0581,"Chipman Estates","Phoenix/1022-E-Romley-Ave-85040/home/27285540","",0,"",0,"",199900,0,"",3,9.9,0,667,274000,266000,299000,8,0.77,0,1825,5.5,6000],
+["1255 S Rialto -- #134","Mesa","85209","T",229900,2,2,1227,420,2009,307,200,33.3928,-111.6273,"MUIRFIELD VILLAGE","Mesa/1255-S-Rialto-85209/unit-134/home/28413575","pool,relist",0,"",1,"exterior maintenance, grounds maintenance, and roo",275000,11,"2022:305000",3.3,4.9,0,1189,277000,271000,284000,8,0.11,8,1750,5,8000],
+["8847 N 8th St #101","Phoenix","85020","C",181000,2,2,1104,1050,1981,114,200,33.5658,-112.0633,"CONTINENTAL PLAZA","Phoenix/8847-N-8th-St-85020/unit-101/home/27919346","pool",0,"",0,"",199000,1,"2022:220000",7.7,9.5,0,580,239000,223000,281000,8,0.83,0,1625,6.5,2000],
+["4867 W Palo Verde Dr","Glendale","85301","T",162900,3,1,1090,133,1974,310,200,33.5234,-112.1636,"HALLCRAFT VILLAS W","Glendale/4867-W-Palo-Verde-Dr-85301/home/27671190","pool,relist",3,"",0,"",182500,6,"2022:174900",4,6.7,0,479,208000,189000,208000,8,0.47,7,1600,0,-1],
+["4333 N 59th Ave","Phoenix","85033","S",220500,3,2,1127,8673,1956,70,0,33.5002,-112.1861,"MARYVALE TERRACE 1","Phoenix/4333-N-59th-Ave-85033/home/27200292","relist",0,"",0,"",266000,2,"",4.7,4.9,0,765,281000,261000,296000,8,0.7,8,1550,0,-1],
+["1910 N 42nd Dr","Phoenix","85009","S",250000,3,2,1468,8168,1976,59,0,33.469,-112.1514,"VILLAGE WEST 2","Phoenix/1910-N-42nd-Dr-85009/home/205430612","fixer,conc,relist,hud",1,"hvac2019",0,"",259000,1,"",3.3,0,0,0,319000,229000,338000,8,0.46,1,1675,0,12000],
+["7863 N 49th Ave","Glendale","85301","T",217000,4,2.5,1656,2065,1971,83,225,33.5525,-112.1632,"WEST PLAZA TOWNHOU","Glendale/7863-N-49th-Ave-85301/home/27783839","tenant,pool",1,"",0,"",217000,0,"2021:194900",7,4.9,0,570,258000,235000,258000,8,0.08,8,1825,0,-1],
+["16602 N 25th St #214","Phoenix","85032","C",150000,2,2,825,894,1986,14,345,33.6377,-112.0298,"AUTUMN PARK CONDOM","Phoenix/16602-N-25th-St-85032/unit-214/home/28297076","pool",4,"",0,"",150000,0,"2013:39000",3.3,4.2,0,365,183000,135000,252000,8,0.58,2,1750,0,-1],
+["6550 N 47th Ave #137","Glendale","85301","T",205000,2,2.5,1437,689,1989,189,298,33.5317,-112.1626,"MARYLAND LAKES CON","Glendale/6550-N-47th-Ave-85301/unit-137/home/27827543","pool",3,"",1,"",259000,5,"2013:80000",7.5,9.9,0,632,234000,217000,241000,8,0.13,6,1450,0,-1],
+["3955 W Wonderview Rd","Phoenix","85019","T",139000,3,1,1005,1346,1972,115,149,33.5111,-112.1453,"HALLCRAFT VILLAS W","Phoenix/3955-W-Wonderview-Rd-85019/home/28212336","relist",1,"",0,"",145000,1,"2018:99000",3.5,9.9,0,390,172000,142000,184000,8,0.13,8,1425,0,-1],
+["6550 N 47th Ave #106","Glendale","85301","T",194000,3,2.5,1386,697,1991,49,265,33.532,-112.1607,"MARYLAND LAKES CON","Glendale/6550-N-47th-Ave-85301/unit-106/home/27464527","pool,relist",1,"",1,"roof repair and replacement, insurance, grounds an",207900,2,"2025:260000",7.5,8.9,0,617,224000,205000,245000,8,0.13,5,1675,5,8000],
+["2025 W Elm St","Phoenix","85015","T",207500,3,2.5,1704,2065,1970,49,301,33.5072,-112.1023,"PARK MEDITERRANE T","Phoenix/2025-W-Elm-St-85015/home/27728347","gated,pool",1,"",0,"",219000,2,"2024:289000",3.3,9.8,0,737,288000,268000,301000,8,0.08,6,1700,0,-1],
+["330 S Beck Ave #116","Tempe","85281","C",199000,2,2,824,840,1981,49,172,33.4266,-111.957,"LAKE POINT VILLAGE","Tempe/330-S-Beck-Ave-85281/unit-116/home/28284734","pool,split",4,"",0,"roof repair and replacement, grounds and front yar",229000,6,"2019:172000",3.7,4.8,0,1037,280000,233000,283000,8,0.2,0,1350,5.5,5000],
+["1816 N 37th Ave","Phoenix","85009","S",215000,2,2,1473,5706,1946,56,0,33.4684,-112.139,"PALOMAR HOMES","Phoenix/1816-N-37th-Ave-85009/home/27506415","fixer,relist",1,"",0,"",225000,1,"",3.3,4.6,0,648,278000,245000,298000,8,0.61,0,1975,0,25000],
+["4828 W Orangewood Ave #105","Glendale","85301","C",134900,2,2,815,1185,1984,65,271,33.546,-112.1636,"ORANGEWOOD GROVE C","Glendale/4828-W-Orangewood-Ave-85301/unit-105/home/28269650","pool",0,"",0,"",159900,2,"",7,8.9,0,587,190000,181000,222000,8,0.8,1,1375,0,-1],
+["6730 E Hermosa Vista Dr #3","Mesa","85215","T",275000,2,2,1229,2876,1998,31,250,33.4608,-111.6858,"VISTA VILLA TOWNHO","Mesa/6730-E-Hermosa-Vista-Dr-85215/unit-3/home/27921847","fixer,split,loft,gated,pool",0,"",2,"grounds maintenance",299900,1,"2020:219500",7.5,9.9,0,1226,343000,334000,343000,8,0.35,4,1550,6,6000],
+["4604 S 5th St","Phoenix","85040","S",180000,2,1,648,6668,1991,87,0,33.4047,-112.068,"LOCH PLACE ANNEX","Phoenix/4604-S-5th-St-85040/home/27232612","tenant,fixer",1,"",0,"",180000,0,"2022:140000",3,9.9,0,1303,238000,178000,256000,8,0.86,0,1125,0,25000],
+["4750 E Moreland St","Phoenix","85008","T",155000,2,1,968,457,1972,195,361,33.461,-111.9796,"VILLA VERDE CONDOM","Phoenix/4750-E-Moreland-St-85008/home/28198126","",3,"",0,"roof repair and replacement, insurance, sewer, pes",189000,11,"2026:115000",3,9.9,0,420,197000,195000,236000,8,0.44,2,1200,0,-1],
+["10828 N Biltmore Dr #118","Phoenix","85029","T",220001,3,2,1428,777,1979,129,332,33.5865,-112.1197,"LAKEBROOK VILLAS 2","Phoenix/10828-N-Biltmore-Dr-85029/unit-118/home/26859542","pool",0,"",0,"roof repair and replacement, insurance, sewer, wat",230000,11,"2017:112000",5.7,9.8,0,729,269000,225000,290000,8,0.67,1,1850,0,-1],
+["1130 E Butler Dr Unit A8","Phoenix","85020","C",160000,2,2,956,954,1972,38,392,33.5608,-112.0575,"HILLSIDE TERRACE C","Phoenix/1130-E-Butler-Dr-85020/unit-A8/home/28266193","pool,relist",2,"",0,"roof repair and replacement, insurance, sewer, tra",165000,1,"2007:140000",7.7,8.8,0,526,205000,190000,308000,8,0.57,0,1650,0,-1],
+["830 S Dobson Rd #11","Mesa","85202","T",170000,2,1,784,1067,1972,114,217,33.3996,-111.8753,"SKYVIEW MESA UNIT","Mesa/830-S-Dobson-Rd-85202/unit-11/home/27515872","pool,relist",0,"",0,"",195000,4,"2019:120000",2.7,4.5,0,281,224000,183000,243000,8,0.16,8,1275,0,-1],
+["13700 N Fountain Hills Blvd #219","FH","85268","C",229900,2,2,1108,1036,1998,27,213,33.6106,-111.7304,"FOUR PEAKS VISTA C","Fountain-Hills/13700-N-Fountain-Hills-Blvd-85268/unit-219/home/27429717","pool",1,"",0,"roof repair and replacement, insurance, sewer, pes",239900,1,"2024:315000",5.5,0,0,980,307000,295000,329000,8,0.1,7,2825,0,-1],
+["2113 W Monroe St","Phoenix","85009","S",239000,3,2,1127,7551,1921,84,0,33.45,-112.1051,"CAPITOL ADDITION","Phoenix/2113-W-Monroe-St-85009/home/27797291","fixer,tenant",0,"",0,"",239000,0,"",4,7,0,1098,316000,227000,319000,8,0.25,4,1725,0,25000],
+["1406 W Emerald Ave #116","Mesa","85202","C",210000,2,2,1148,2225,2000,98,263,33.3978,-111.8616,"MESA CORONADO 3","Mesa/1406-W-Emerald-Ave-85202/unit-116/home/26886208","pool,relist",0,"",1,"roof repair, sewer, front-yard maintenance, trash,",265000,4,"",3.3,9.8,0,740,243000,234000,274000,8,0.22,4,1325,0,-1],
+["1533 W Missouri Ave #6","Phoenix","85015","T",195000,2,1.5,896,423,1962,154,235,33.5165,-112.0931,"CHRIS TOWNHOMES UN","Phoenix/1533-W-Missouri-Ave-85015/unit-6/home/26965325","pool",3,"",0,"",205000,3,"2023:182000",2.5,8.4,0,344,307000,205000,318000,8,0.74,0,1550,0,-1],
+["40 W Southgate Ave","Phoenix","85041","S",200000,2,1,1268,8895,1932,28,0,33.41,-112.0751,"SOUTHGATE PARK","Phoenix/40-W-Southgate-Ave-85041/home/28207306","fixer",0,"",0,"",300000,1,"",6,4.9,0,584,263000,160000,286000,8,0.8,0,1475,0,25000],
+["5049 W Columbine Dr","Glendale","85304","S",275000,3,2,1448,9269,1979,73,0,33.5987,-112.168,"PARKWOOD SUBDIVISI","Glendale/5049-W-Columbine-Dr-85304/home/206124080","fixer,conc,hud",0,"",0,"",275000,0,"",8,0,0,0,347000,325000,360000,8,0.39,7,1850,0,12000],
+["602 E Euclid Ave","Phoenix","85042","S",265000,5,2,2025,6652,1964,1,0,33.3672,-112.0672,"THUNDERBIRD COUNTR","Phoenix/602-E-Euclid-Ave-85042/home/27700411","fixer",2,"",0,"",265000,0,"2013:120000",3.5,8.9,0,1207,361000,335000,400000,8,0.6,2,2825,0,25000],
+["2025 E Campbell Ave #346","Phoenix","85016","C",175000,2,1,951,924,1989,160,215,33.5007,-112.0381,"20TH AND CAMPBELL","Phoenix/2025-E-Campbell-Ave-85016/unit-346/home/27360987","pool",1,"",0,"",185000,1,"2021:199000",3.7,8.6,0,1176,212000,193000,268000,8,0.13,5,1475,0,-1],
+["5402 W Orchid Ln","Glendale","85302","S",310000,3,2,1726,7558,1982,2,0,33.5627,-112.1755,"ROYAL OAKS UNIT 9","Glendale/5402-W-Orchid-Ln-85302/home/27907866","",3,"hvac2023,water2014",2,"",310000,0,"2013:147500",6.5,9.9,0,1589,359000,325000,363000,8,0.38,4,1925,0,-1],
+["3855 W Greenway Rd","Phoenix","85053","S",269000,3,2,1525,7395,1973,65,0,33.6249,-112.142,"VALLEY VILLA","Phoenix/3855-W-Greenway-Rd-85053/home/205508517","fixer,conc,relist,hud",0,"",0,"",275000,1,"",6.7,0,0,0,326000,310000,348000,8,0.46,3,2075,0,12000],
+["1406 W Emerald Ave #113","Mesa","85202","C",220000,2,2,1148,2225,2000,399,262,33.3978,-111.8616,"MESA CORONADO 3","Mesa/1406-W-Emerald-Ave-85202/unit-113/home/27989119","pool,relist",3,"water2025",1,"roof repair and replacement, insurance, sewer, pes",319000,14,"2013:85000",3.3,9.8,0,740,243000,234000,274000,8,0.22,4,1325,0,-1],
+["5225 N 42nd Pkwy","Phoenix","85019","T",110000,2,1,924,855,1972,6,313,33.5134,-112.1507,"HALLCRAFT VILLAS W","Phoenix/5225-N-42nd-Pkwy-85019/home/28108561","pool",0,"",0,"roof repair and replacement, insurance, grounds an",110000,0,"2014:27000",3.5,7.4,0,372,138000,116000,146000,8,0.27,8,1075,0,-1],
+["6100 N 36th Ave","Phoenix","85019","S",275000,4,2,1866,8128,1975,128,0,33.5254,-112.1363,"BUENA VISTA HOMES","Phoenix/6100-N-36th-Ave-85019/home/26960984","fixer",1,"",0,"",317500,2,"",3.5,9.9,0,2122,351000,256000,358000,8,0.64,0,2075,0,25000],
+["222 W Brown Rd #1","Mesa","85201","T",220000,2,2,1343,967,1982,51,335,33.4357,-111.8365,"NORTHWOOD PARK","Mesa/222-W-Brown-Rd-85201/unit-1/home/27184500","pool,relist",0,"",0,"",245000,1,"1998:84388",3,2.3,0,457,275000,266000,285000,8,0.3,5,1425,4,15000],
+["225 N Standage -- #52","Mesa","85201","T",225000,2,2,1056,1725,1968,19,275,33.4186,-111.8587,"MESA MADRID TOWNHO","Mesa/225-N-Standage-85201/unit-52/home/27361010","pool",4,"",0,"sewer, water, trash, grounds and exterior maintena",225000,0,"2020:190000",3,9.8,0,391,261000,241000,261000,8,0.57,3,1625,0,-1],
+["653 W Guadalupe Rd #2021","Mesa","85210","C",174900,2,2,871,895,1984,28,305,33.3633,-111.8494,"BROOKSIDE AMD","Mesa/653-W-Guadalupe-Rd-85210/unit-2021/home/27631359","pool,relist",3,"",0,"roof repairs, insurance, grounds and front yard ma",174900,0,"2020:156900",4,4.8,0,391,200000,186000,206000,8,0.12,0,1950,8.5,0],
+["16805 E EL Lago Blvd #202","FH","85268","T",249900,2,2,899,976,1985,65,300,33.5999,-111.7185,"VISTA GRANDE EL LA","Fountain-Hills/16805-E-El-Lago-Blvd-85268/unit-202/home/27985171","pool",6,"",0,"",260000,1,"2022:300000",5.3,8.9,0,453,313000,266000,332000,8,0.25,0,1575,0,-1],
+["2406 W Campbell Ave #144","Phoenix","85015","C",118500,3,2,1036,1029,1965,69,225,33.5024,-112.1107,"HEATHER GLEN CONDO","Phoenix/2406-W-Campbell-Ave-85015/unit-144/home/27322023","fixer,pool,relist",0,"",0,"",120000,1,"2016:75000",3.3,0,0,338,153000,113000,172000,8,0.42,1,1750,0,-1],
+["3511 E Baseline Rd #1083","Phoenix","85042","T",189900,2,1.5,889,514,1986,145,255,33.3758,-112.0072,"SHADOW MOUNTAIN VI","Phoenix/3511-E-Baseline-Rd-85042/unit-1083/home/27178355","pool,relist",3,"",0,"",220000,5,"2015:60000",3.5,9.9,0,709,213000,211000,228000,8,0.06,8,2000,0,-1],
+["11233 S Tomah St","Phoenix","85044","S",285000,2,2,1480,8019,1979,3,67,33.3433,-111.9893,"AHWATUKEE RS-6","Phoenix/11233-S-Tomah-St-85044/home/28023939","fixer,split,relist",0,"",2,"grounds maintenance and other services",285000,0,"2017:235000",4.7,9.9,0,1977,352000,302000,367000,8,0.37,8,2000,0,-1],
+["145 N 74th St #142","Mesa","85207","C",199700,2,2,975,98,1992,89,215,33.4182,-111.6706,"SUNVALLEY CASITAS","Mesa/145-N-74th-St-85207/unit-142/home/27035299","split,pool,relist",2,"",0,"insurance, grounds and front yard maintenance, tra",199700,3,"",4.7,9.8,0,739,208000,193000,222000,8,0.04,5,1800,7.5,0],
+["4713 E Belleview St","Phoenix","85008","T",165000,2,1,880,841,1972,188,361,33.4611,-111.9805,"VILLA VERDE CONDOM","Phoenix/4713-E-Belleview-St-85008/home/27878275","gated",6,"",0,"roof repair and replacement, insurance, sewer, pes",189000,10,"2026:115000",3,9.9,0,408,189000,187000,226000,8,0.47,2,1175,0,-1],
+["15650 N 19th Ave #1194","Phoenix","85023","T",258859,3,2.5,1564,942,1986,233,274,33.6285,-112.1018,"TURF VILLAGE","Phoenix/15650-N-19th-Ave-85023/unit-1194/home/171030954","relist",1,"",0,"",279699,3,"",6,9.9,0,0,308000,290000,331000,8,0.74,1,1850,0,-1],
+["2646 N 43rd Ave Unit B","Phoenix","85009","T",99500,2,1,1036,2622,1973,634,291,33.4784,-112.1524,"WOODMAR 4","Phoenix/2646-N-43rd-Ave-85009/unit-B/home/173904313","relist",1,"",0,"",145000,9,"2005:54500",3.3,4.6,0,0,121000,72000,144000,8,0.63,3,1275,0,-1],
+["225 N Standage -- #119","Mesa","85201","T",250000,3,2.5,1656,1734,1967,24,275,33.4186,-111.8587,"MESA MADRID TOWNHO","Mesa/225-N-Standage-85201/unit-119/home/26899651","pool",3,"",0,"maintenance of grounds, streets, front yard, and e",250000,0,"2026:225000",3,9.8,0,547,291000,265000,330000,8,0.13,7,1975,7,3000],
+["7846 N 47th Ave","Glendale","85301","T",229900,3,2.5,1656,2065,1971,58,200,33.5519,-112.1613,"WEST PLAZA TOWNHOU","Glendale/7846-N-47th-Ave-85301/home/27986153","pool",2,"",0,"insurance, sewer, grounds maintenance, street main",244900,2,"2021:265000",7,8.6,0,583,255000,232000,255000,8,0.1,8,1675,0,-1],
+["5230 E Brown Rd #107","Mesa","85205","C",249900,3,2,1195,1156,1985,72,271,33.4381,-111.7175,"ALTA MESA CHATEAUX","Mesa/5230-E-Brown-Rd-85205/unit-107/home/27750157","pool,relist,conc",0,"",0,"roof repair and replacement, insurance, sewer, pes",259999,5,"2007:183000",6,7.7,0,805,291000,285000,404000,8,0.33,2,1875,6,4000],
+["330 S Beck Ave #211","Tempe","85281","C",219900,2,2,838,846,1981,400,172,33.4266,-111.957,"LAKE POINT VILLAGE","Tempe/330-S-Beck-Ave-85281/unit-211/home/27317978","pool",0,"",0,"",232900,2,"2018:132000",3.7,4.8,0,1049,282000,234000,285000,8,0.2,0,1350,0,-1],
+["2238 E Portland St","Phoenix","85006","S",235000,3,1,1520,7748,1941,72,0,33.4602,-112.033,"","Phoenix/2238-E-Portland-St-85006/home/27512646","fixer",1,"",0,"",320000,3,"",2,4.6,0,1384,344000,290000,350000,8,0.8,0,1850,0,-1],
+["2255 W Laurie Ln","Phoenix","85021","T",275000,2,2.5,1457,1180,2022,5,197,33.558,-112.1074,"23 NORTH","Phoenix/2255-W-Laurie-Ln-85021/home/173702567","loft,gated,pool",4,"",1,"",300000,1,"",6,8.8,0,2078,314000,300000,326000,8,0.1,8,1900,0,-1],
+["849 N Revere -- Unit B","Mesa","85201","T",199000,3,1,986,113,1963,41,325,33.4309,-111.8471,"COLONIAL MANOR MES","Mesa/849-N-Revere-85201/unit-B/home/27969947","pool",0,"",0,"roof repair and replacement, insurance, sewer, wat",219000,2,"2016:79900",2.7,9.9,0,362,238000,200000,246000,8,0.37,4,1600,0,-1],
+["7809 N 49th Ave","Glendale","85301","T",229900,3,2.5,1656,2060,1971,88,219,33.5517,-112.1639,"WEST PLAZA TOWNHOU","Glendale/7809-N-49th-Ave-85301/home/26941847","relist",2,"",0,"",245000,2,"2025:175000",7,9.6,0,642,254000,231000,254000,8,0.09,8,1675,0,-1],
+["4608 W Maryland Ave #144","Glendale","85301","T",174900,2,2,1067,1070,1981,185,222,33.5315,-112.159,"MARYLAND MANOR CON","Glendale/4608-W-Maryland-Ave-85301/unit-144/home/26927508","pool",0,"",0,"",174900,1,"2021:165000",4.5,8.9,0,514,194000,193000,226000,8,0.13,2,1375,0,-1],
+["1425 E Desert Cove Ave #70","Phoenix","85020","T",245000,2,2,1592,1037,1984,1,267,33.5856,-112.0515,"VILLA SANTA FE LOT","Phoenix/1425-E-Desert-Cove-Ave-85021/unit-70/home/170932802","pool",1,"",0,"roof repair and replacement, insurance, sewer, gro",245000,0,"2020:227000",5.7,8.8,0,0,289000,223000,357000,8,0.31,3,1750,0,-1],
+["10828 N Biltmore Dr #155","Phoenix","85029","T",240000,3,2,1428,789,1979,59,332,33.5865,-112.1197,"LAKEBROOK VILLAS 2","Phoenix/10828-N-Biltmore-Dr-85029/unit-155/home/27879822","tenant,pool",4,"ac2027,roof2022",0,"",240000,0,"2002:94500",5.7,9.8,0,729,269000,225000,290000,8,0.67,1,1850,0,-1],
+["1425 E Desert Cove Ave E #34","Phoenix","85020","T",219900,2,2,1592,969,1984,47,260,33.585,-112.0519,"VILLA SANTA FE LOT","Phoenix/1425-E-Desert-Cove-Ave-85020/unit-34/home/27645517","pool",0,"",0,"insurance, grounds and front-yard maintenance, tra",228900,2,"2010:52000",5.7,9.8,0,0,253000,224000,357000,8,0.28,3,1750,0,-1],
+["6120 W Townley Ave","Glendale","85302","T",160000,2,1.5,1036,90,1973,316,110,33.5658,-112.1911,"CASA DE ZIA","Glendale/6120-W-Townley-Ave-85302/home/27776925","short,fixer",1,"",0,"insurance, sewer, trash and water",229000,3,"2022:199000",6.5,9.9,0,545,212000,204000,224000,8,0.14,0,1550,0,20000],
+["720 S Dobson Rd #70","Mesa","85202","T",214900,3,1,896,1289,1972,235,265,33.4014,-111.8762,"SKYVIEW MESA UNIT","Mesa/720-S-Dobson-Rd-85202/unit-70/home/26945532","pool,relist",6,"",0,"roof repair, insurance, sewer, pest control, groun",243900,5,"",2.7,9.8,0,336,241000,214000,258000,8,0.12,8,1550,0,-1],
+["16402 N 31st St #136","Phoenix","85032","C",170000,2,2,1000,104,1987,0,385,33.6357,-112.0171,"Phoenix","Phoenix/16402-N-31st-St-85032/unit-136/home/27924047","",3,"","","",170000,0,"",4.7,9.8,0,0,196000,161000,200000,8,0.31,0,1650,0,-1],
+["854 S San Marcos Dr Unit 5A","AJ","85120","T",249900,3,2,1489,2499,2013,63,141,33.4069,-111.5555,"THE HAYSTACKS","Apache-Junction/854-S-San-Marcos-Dr-85120/unit-5A/home/143526245","loft,pool",3,"",0,"exterior and grounds maintenance",249900,0,"2015:120000",3,4.9,0,0,264000,247000,268000,8,0.73,2,1600,7,1000],
+["2719 E Windsor Ave","Phoenix","85008","S",265000,2,1,1069,4881,2001,30,0,33.4784,-112.023,"WINDSOR PLACE AMD","Phoenix/2719-E-Windsor-Ave-85008/home/27865951","",0,"",1,"",265000,0,"",3,8.6,0,745,318000,163000,380000,8,0.79,0,1200,0,-1],
+["10436 N 37th Ave","Phoenix","85051","S",270000,3,2,1337,8255,1969,92,0,33.5817,-112.1383,"CONTINENTAL MEADOW","Phoenix/10436-N-37th-Ave-85051/home/205219883","fixer,conc,relist,hud",1,"hvac2023",0,"",290000,2,"",5.3,0,0,0,325000,316000,345000,8,0.62,3,1775,0,12000],
+["16805 E EL Lago Blvd #201","FH","85268","C",254999,2,2,899,1014,1985,62,250,33.5999,-111.7185,"VISTA GRANDE EL LA","Fountain-Hills/16805-E-El-Lago-Blvd-85268/unit-201/home/183121840","pool",6,"",0,"roof repair and replacement, insurance, pest contr",282000,2,"2023:250000",5.3,8.9,0,0,316000,262000,322000,8,0.27,0,1675,0,-1],
+["3726 W Hazelwood St","Phoenix","85019","S",239000,3,2,1298,7357,1959,2,0,33.5037,-112.1397,"PARK WEST UNIT 3","Phoenix/3726-W-Hazelwood-St-85019/home/27686608","fixer",1,"",0,"",239000,0,"1995:53000",4,8.9,0,753,277000,275000,306000,8,0.32,3,1800,0,12000],
+["6769 N 44th Ave","Glendale","85301","T",167900,3,1.5,1455,1573,1964,2,265,33.5361,-112.1528,"West plaza townhou","Glendale/6769-N-44th-Ave-85301/home/27475510","",0,"",0,"",167900,0,"2013:35000",4.5,9.9,0,541,189000,158000,217000,8,0.17,8,1675,0,-1],
+["4709 W Eva St","Glendale","85302","T",274900,3,2.5,1483,2740,1982,139,185,33.5684,-112.1608,"WOODGLEN VILLAGE A","Glendale/4709-W-Eva-St-85302/home/27807364","pool",1,"",2,"",299900,1,"2020:189000",6.3,9,0,861,317000,301000,332000,8,0.22,4,1675,0,-1],
+["2040 S Longmore -- #37","Mesa","85202","T",190000,3,1.5,1296,526,1981,37,474,33.3771,-111.8699,"DOBSON GLEN AMD 3","Mesa/2040-S-Longmore-85202/unit-37/home/27543022","loft,pool",2,"",0,"roof repair and replacement, insurance, sewer, pes",200000,1,"2018:141000",4.3,8.8,0,539,213000,179000,277000,8,0.14,6,2025,0,-1],
+["7126 N 19th Ave #200","Phoenix","85021","T",159900,3,2.5,1408,712,1970,42,594,33.5418,-112.1019,"CASA DEL PUEBLO","Phoenix/7126-N-19th-Ave-85021/unit-200/home/28266928","pool",0,"",0,"roof repair and replacement, insurance, sewer, gro",175000,3,"",8,9.8,0,472,179000,165000,294000,8,0.34,5,1975,0,-1],
+["725 S Power Rd #217","Mesa","85206","C",216000,2,2,1116,112,1982,73,295,33.4015,-111.684,"SIR LANCELOT VILLA","Mesa/725-S-Power-Rd-85206/unit-217/home/27893236","split,pool",2,"",0,"",234900,3,"2010:25200",4.3,9.8,0,481,235000,217000,274000,8,1.2,1,2800,6.5,2000],
+["1425 E Desert Cove Ave #68","Phoenix","85020","T",245000,2,2,1592,1036,1984,71,259,33.5856,-112.0515,"VILLA SANTA FE LOT","Phoenix/1425-E-Desert-Cove-Ave-85021/unit-68/home/172235785","pool",0,"",0,"grounds maintenance",250000,1,"2020:189000",5.7,8.8,0,0,290000,224000,357000,8,0.31,3,1750,0,-1],
+["2950 W Louise Dr #108","Phoenix","85027","C",189000,2,2,966,966,2005,175,345,33.6859,-112.1235,"CASITAS MONTANA CO","Phoenix/2950-W-Louise-Dr-85027/unit-108/home/171034278","pool",0,"",0,"",229000,5,"2023:235000",5.5,9.9,0,0,214000,208000,231000,8,0.79,1,1400,0,-1],
+["705 W Queen Creek Rd #1153","Chandler","85248","S",315000,2,2.5,1551,1165,2003,19,486,33.2609,-111.8514,"BRIDGES AT OCOTILL","Chandler/705-W-Queen-Creek-Rd-85248/unit-1153/home/27655348","gated,pool,relist,split",1,"",2,"grounds maintenance",325000,1,"",8.5,8.5,0,1548,372000,342000,399000,8,1.19,0,2025,0,-1],
+["11666 N 28th Dr Unit 265","Phoenix","85029","C",179000,3,2,1088,107,1984,470,230,33.593,-112.1207,"WOODLAKE CONDOMINI","Phoenix/11666-N-28th-Dr-85029/unit-265/home/27928440","split,pool,relist",1,"",0,"",210000,3,"2016:101000",5.7,8.9,0,663,191000,167000,209000,8,0.04,8,1750,0,-1],
+["461 W Holmes Ave #356","Mesa","85210","C",175000,2,2,894,83,1983,66,265,33.388,-111.843,"CIRCLE TREE CONDOM","Mesa/461-W-Holmes-Ave-85210/unit-356/home/28286853","pool",1,"",0,"roof repair and replacement, insurance, sewer, gro",200000,2,"2022:280000",4.3,9.6,0,882,193000,192000,198000,8,0.45,4,1325,0,-1],
+["854 S San Marcos Dr Unit 5C","AJ","85120","T",245500,3,2,1500,1073,2013,136,145,33.4076,-111.5556,"THE HAYSTACKS","Apache-Junction/854-S-San-Marcos-Dr-85120/unit-5C/home/27175042","pool",0,"",0,"",250000,1,"2020:199000",3,4.9,0,1196,265000,248000,268000,8,0.72,2,1600,0,-1],
+["600 S Dobson #154 Rd","Mesa","85202","T",173000,2,1,904,802,1972,84,221,33.4039,-111.876,"HALLCRAFT VILLAS M","Mesa/600-S-Dobson-Rd-85202/home/26917666","pool,relist,fixer",0,"",0,"",187000,1,"",2.7,9.8,0,0,204000,190000,225000,8,0.07,8,1325,0,12000],
+["16255 E Chiquita Dr #18","FH","85268","C",255000,2,2,1120,102,1979,199,260,33.6071,-111.7299,"LA VIDA BUENA COND","Fountain-Hills/16255-E-Chiquita-Dr-85268/unit-18/home/27493701","pool",0,"",0,"",282500,2,"2021:213000",5.5,9.9,0,940,319000,230000,333000,8,0.32,3,2825,0,-1],
+["3230 E Pinchot Ave #29","Phoenix","85018","C",210000,2,2,1032,100,1970,49,325,33.4825,-112.0116,"SIERRA GRANDE COND","Phoenix/3230-E-Pinchot-Ave-85018/unit-29/home/27517940","conc,gated,pool",1,"",0,"roof repair and replacement, insurance, sewer, pes",220000,1,"2020:166000",3,4.6,0,539,249000,159000,291000,8,0.27,1,1600,0,-1],
+["510 W University Dr #208","Tempe","85281","T",285900,3,2,1081,94,2003,201,223,33.4226,-111.9459,"HERMOSA PLACE COND","Tempe/510-W-University-Dr-85281/unit-208/home/27609762","pool",1,"",0,"",299500,5,"",3.7,3.7,0,1906,401000,382000,445000,8,0.48,0,2250,0,-1],
+["1718 S Longmore -- #13","Mesa","85202","T",255000,2,2,1310,1255,1987,324,401,33.3842,-111.8646,"WOOD CREEK TOWNHOM","Mesa/1718-S-Longmore-85202/unit-13/home/27017004","conc,pool,relist",0,"",0,"",300000,18,"1999:90000",4.3,7.6,0,743,304000,250000,312000,8,0.46,4,1700,0,-1],
+["1234 N 36th St #105","Phoenix","85008","C",142500,2,1.5,707,705,1985,49,190,33.4633,-112.005,"VILLA FORTUNA","Phoenix/1234-N-36th-St-85008/unit-105/home/143533859","fixer,gated,pool",0,"",0,"roof repair and replacement, insurance, grounds an",142500,0,"2023:130000",2.5,4.8,0,0,187000,158000,221000,8,1.49,0,1075,0,-1],
+["3404 W Echo Ln","Phoenix","85051","T",125000,3,1.5,1008,956,1973,58,255,33.56,-112.1329,"VILLAS NORTHERN","Phoenix/3404-W-Echo-Ln-85051/home/27332384","relist",3,"",0,"roof repair and replacement, insurance, trash, and",165000,2,"2017:99000",4.7,7.1,0,325,133000,132000,166000,8,0.17,8,1625,0,-1],
+["886 W Galveston St #108","Chandler","85225","T",225000,2,2,929,975,1981,64,260,33.3136,-111.8573,"BUTTERFIELD PARK 5","Chandler/886-W-Galveston-St-85225/unit-108/home/27735369","gated,pool",0,"water2021",0,"roof repair and replacement, insurance, sewer, gro",250000,1,"1996:43500",6,8.7,0,480,262000,241000,291000,8,0.86,0,1500,5.5,5000],
+["948 S Alma School Rd #17","Mesa","85210","T",199900,2,1.5,918,815,1975,30,271,33.3973,-111.8592,"HALLCRAFT VILLAS M","Mesa/948-S-Alma-School-Rd-85210/unit-17/home/27175947","pool",2,"",0,"",199900,0,"2026:200000",3.3,9.8,0,439,223000,193000,227000,8,0.05,8,1325,0,-1],
+["830 S Dobson Rd #94","Mesa","85202","T",197000,2,1,784,1063,1972,50,217,33.3992,-111.8754,"SKYVIEW MESA UNIT","Mesa/830-S-Dobson-Rd-85202/unit-94/home/27468187","pool",0,"",0,"insurance, sewer, grounds and street maintenance, ",197000,0,"2020:160000",2.7,4.5,0,281,224000,183000,243000,8,0.17,8,1275,0,-1]];
+const OLDCOMPS={"205 N 74th St #264":[["205 N 74th St #248",235000,"Jun 2026",1150,"2/2",0.03],["205 N 74th St #126",250000,"Dec 2025",1150,"2/2",0.09],["205 N 74th St #234",250000,"Mar 2026",1150,"2/2",0.06]],
+"1255 S Rialto -- #134":[["1265 S Aaron #296",280000,"Oct 2026",1227,"2/2",0.2],["1250 S Rialto #11",272000,"Jul 2026",1227,"2/2",0.09],["1255 S Rialto #164",292000,"May 2026",1227,"2/2",0]],
+"6730 E Hermosa Vista Dr #3":[["6730 E Hermosa Vista #64",370000,"Aug 2026",1329,"3/2",0],["6730 E Hermosa Vista #63",370000,"Aug 2026",1329,"3/2",0],["6730 E Hermosa Vista #54",355000,"Feb 2026",1329,"2/2",0]],
+"145 N 74th St #142":[["145 N 74th St #207",200000,"Jul 2026",975,"2/2",0],["145 N 74th St #127",215000,"May 2026",975,"2/2",0],["145 N 74th St #147",230000,"Dec 2025",975,"2/2",0.03]],
+"854 S San Marcos Dr Unit 5A":[["854 S San Marcos 10C",275000,"Nov 2026",1489,"3/2",0.04],["854 S San Marcos 7C",275000,"Jun 2026",1489,"3/2",0],["2368 W 10th Ave",295000,"May 2026",1221,"2/2",0.93]],
+"653 W Guadalupe Rd #2021":[["623 W Guadalupe #229",199900,"Nov 2026",898,"2/2",0.09],["533 W Guadalupe #1053",190000,"Nov 2026",828,"2/2",0.19],["623 W Guadalupe #214",215000,"Jun 2026",898,"2/2",0.09]],
+"5230 E Brown Rd #107":[["5230 E Brown #166",275000,"Apr 2026",1017,"2/2",0.05],["5230 E Brown #117",265000,"Feb 2026",1017,"2/2",0.03],["1235 N Sunnyvale #72",435000,"Nov 2026",1100,"2/2",0.31]],
+"854 S San Marcos Dr Unit 5C":[["854 S San Marcos 10C",275000,"Nov 2026",1489,"3/2",0],["854 S San Marcos 7C",275000,"Jun 2026",1489,"3/2",0.04],["2368 W 10th Ave",295000,"May 2026",1221,"2/2",0.94]],
+"886 W Galveston St #108":[["1351 N Pleasant #1016",220000,"Jun 2026",924,"2/1",0.86],["1287 N Alma School #206",285000,"May 2026",1035,"2/2",0.68],["1351 N Pleasant #2004",283000,"Feb 2026",991,"2/2",0.86]],
+"225 N Standage -- #119":[["225 N Standage #103",272100,"Jan 2026",1656,"3/2.5",0],["225 N Standage #91",275000,"Jun 2026",1656,"4/2.5",0],["225 N Standage #89",305000,"Mar 2026",1656,"4/2.5",0]],
+"461 W Holmes Ave #356":[["461 W Holmes #165",132500,"Jul 2026",846,"2/2",0],["461 W Holmes #124",195000,"Jun 2026",846,"2/2",0],["461 W Holmes #383",195000,"Apr 2026",846,"2/2",0]],
+"222 W Brown Rd #1":[["222 W Brown #36",295000,"Mar 2026",1343,"2/2",0],["222 W Brown #117",285000,"May 2026",1343,"3/2",0],["222 W Brown #66",290000,"May 2026",1343,"3/2",0]],
+"225 N Standage -- #52":[["225 N Standage #13",288000,"Jun 2026",1186,"3/2",0],["225 N Standage #20",287000,"May 2026",1186,"3/2",0],["225 N Standage #51",286000,"Apr 2026",1344,"3/2.5",0]],
+"948 S Alma School Rd #17":[["948 S Alma School #13",235000,"Nov 2026",918,"2/1.5",0],["948 S Alma School #154",195000,"Oct 2026",918,"2/1",0],["948 S Alma School #79",215000,"Sep 2026",825,"2/1",0]],
+"7726 E Baseline Rd #266":[["7726 E Baseline #201",290000,"Nov 2026",1400,"3/2",0.07],["7726 E Baseline #228",310000,"Jul 2026",1392,"3/2",0.08],["7726 E Baseline #227",305000,"Apr 2026",1400,"3/2",0.09]],
+"573 E Linda Ave":[["704 E Peppertree Ave",336000,"Jul 2026",1321,"2/2",0.25],["617 E Navajo Ave",325000,"Nov 2026",1196,"3/2",0.16],["860 E Kachina Ave",370000,"Feb 2026",1332,"2/2",0.21]],
+"860 N Mcqueen Rd #1121":[["860 N McQueen #1114",313000,"Nov 2026",1242,"3/2.5",0],["860 N McQueen #1145",344000,"Apr 2026",1287,"3/2.5",0],["860 N McQueen #1007",353000,"Jun 2026",1261,"3/2",0]],
+"876 S Nebraska St #10":[["280 S Elizabeth Way #14",319000,"Feb 2026",1136,"2/1.5",1.1],["625 N Hamilton #26",365000,"May 2026",1186,"3/2",1.79],["625 N Hamilton #8",330000,"Feb 2026",1186,"3/2",1.79]],
+"849 N Revere -- Unit B":[["837 N Revere Unit E",257300,"Aug 2026",1000,"2/2",0.02],["913 N Cherry Ln",274000,"Dec 2026",1188,"3/2",0.1],["857 N Cherry",299000,"Jun 2026",1033,"2/2",0.08]],
+"1287 N Alma School Rd #228":[["1351 N Pleasant #1074",260000,"Apr 2026",1032,"2/2",0.24],["1351 N Pleasant #1071",289000,"Apr 2026",1032,"2/2",0.24],["1287 N Alma School #206",285000,"May 2026",1035,"2/2",0]],
+"725 S Power Rd #217":[["725 S Power #101",215000,"Jun 2026",1020,"2/2",0],["641 S Power #364",214000,"Jun 2026",952,"2/2",0.1],["649 S Power #371",243000,"Jan 2026",952,"2/2",0.07]],
+"5808 E Brown Rd #107":[["5808 E Brown #117",237000,"Nov 2026",976,"2/1.5",0.03],["5808 E Brown #7",276500,"Jul 2026",1035,"2/2",0.05],["1340 N Recker #322",215000,"Nov 2026",922,"2/2",0.19]],
+"440 S Val Vista Dr #80":[["44 S Greenfield #15",355000,"Dec 2026",1241,"2/2",1.12],["4202 E Broadway #80",338000,"Jun 2026",1206,"2/2",0.74],["3510 E Hampton #49",302500,"Oct 2026",1237,"2/2",1.03]],
+"3722 E Haflinger Rd":[["36859 N Sidewinder Dr",371000,"Mar 2026",1575,"4/2",0.09],["3537 E Sandoval Dr",350000,"Sep 2026",1468,"3/2",0.12],["4040 E French Trotter",395000,"Nov 2026",1819,"4/2",0.48]],
+"1440 N Idaho Rd #1062":[["1440 N Idaho #1081",150000,"Feb 2026",870,"2/1",0.07],["1440 N Idaho #1099",150000,"Jul 2026",950,"2/1",0.09],["1440 N Idaho #1006",140000,"Nov 2026",669,"1/1",0.1]],
+"424 W Brown Rd #237":[["424 W Brown #248",170000,"Aug 2026",902,"2/1",0],["424 W Brown #207",163000,"Oct 2026",902,"2/2",0],["424 W Brown #225",184990,"Aug 2026",905,"2/2",0]],
+"948 S Alma School Rd #118":[["948 S Alma School #13",235000,"Nov 2026",918,"2/1.5",0],["948 S Alma School #154",195000,"Oct 2026",918,"2/1",0],["948 S Alma School #79",215000,"Sep 2026",825,"2/1",0]],
+"533 W Guadalupe Rd #1119":[["533 W Guadalupe #1053",190000,"Nov 2026",828,"2/2",0],["533 W Guadalupe #1087",215000,"Aug 2026",828,"2/2",0],["533 W Guadalupe #1066",170000,"Aug 2026",828,"2/2",0]],
+"1021 S Greenfield Rd #1035":[["3510 E Hampton #49",302500,"Oct 2026",1237,"2/2",1.31],["44 S Greenfield #15",355000,"Dec 2026",1241,"2/2",1.18],["3510 E Hampton #127",308000,"Nov 2026",1237,"2/2",1.34]],
+"544 E Fred Ave":[["617 E Navajo Ave",325000,"Nov 2026",1196,"3/2",0.47],["562 E Hondo Ave",390000,"Aug 2026",1244,"3/2",0.16],["602 E Osage Ave",405000,"Aug 2026",1388,"4/2",0.5]]};
+const ZR={"205 N 74th St #264":[1850,"Zillow, nearby rental listings"],"1255 S Rialto -- #134":[1750,"Zillow, nearby rental listings"],"6730 E Hermosa Vista Dr #3":[1950,"Zillow, nearby rental listings"],"854 S San Marcos Dr Unit 5A":[1917,"Zillow Rent Zestimate"],"653 W Guadalupe Rd #2021":[1450,"Zillow, nearby rental listings"],"7726 E Baseline Rd #266":[1950,"Zillow, nearby rental listings"],"5808 E Brown Rd #107":[1300,"Zillow, nearby rental listings"]};
+const PHOTO={"205 N 74th St #264":"Clean and move-in ready: new wood-look vinyl floors, fresh paint, double-sink bath. Original maple cabinets and laminate counters. Lush, well-kept grounds.",
+"1255 S Rialto -- #134":"Builder-grade 2009 finishes. Carpet looks worn and stained; walls need paint. Black appliances, laminate counters.",
+"6730 E Hermosa Vista Dr #3":"Wood-look floors, stainless range and microwave, light wood cabinets, den, 2-car garage. Visible wear; the listing itself says it needs TLC.",
+"145 N 74th St #142":"Updated: wood-look vinyl throughout, light counters, stainless dishwasher, refreshed bath vanity. Sold furnished.",
+"854 S San Marcos Dr Unit 5A":"2013 build with granite, espresso cabinets, stainless, new flooring and paint. Furniture in the photos is virtually staged.",
+"653 W Guadalupe Rd #2021":"Fully renovated: white shaker cabinets, quartz, tile backsplash, tile-plank floors, modern glass-door tile shower.",
+"5230 E Brown Rd #107":"Clean but dated: white cabinets, black appliances, tile plus new bedroom carpet, fireplace. Some rooms virtually staged.",
+"886 W Galveston St #108":"Dated white cabinets and laminate counters, wood-look floors. Tidy.",
+"225 N Standage -- #119":"Remodeled kitchen with dark cabinets, stainless and tile; carpet in bedrooms. Pool right next door.",
+"222 W Brown Rd #1":"Dated: dark sheet-vinyl floors, older kitchen and bath. Needs a cosmetic refresh.",
+"7726 E Baseline Rd #266":"Fresh: new wood-look vinyl and new carpet, granite, stainless dishwasher, attached garage, greenbelt views.",
+"573 E Linda Ave":"Original 1981 oak kitchen and white appliances, dated bath, some new flooring. Big covered patio, 2-car garage plus detached workshop.",
+"860 N Mcqueen Rd #1121":"Dated and lived-in: tile downstairs, carpet up. Private paver yard.",
+"725 S Power Rd #217":"Updated wood-look floors, stainless fridge, dark counters. Long private balcony over the golf course.",
+"5808 E Brown Rd #107":"Granite, dark cabinets, stainless appliances, wood-look floors, fireplace."};
+const VERDICT={"205 N 74th St #264":"A short sale priced about $40k under the three latest sales of identical units in the same complex. Move-in ready, and the $300 HOA covers water, sewer, trash, cable, insurance and the roof, so it is the cheapest close-in home to own. The catch is the process: the seller’s lender must approve the sale, which can take one to four months and can fall through. Carport parking only.",
+"1255 S Rialto -- #134":"A 2009 townhome 1.3 miles from the interchange with an attached garage. The seller has cut the price 11 times since June (from $275k), while identical units here sold for $272k–$292k this year. Plan about $8k for carpet and paint. The $200 HOA covers the exterior and roof replacement.",
+"653 W Guadalupe Rd #2021":"The cheapest home on the list and the best finished. Small (871 sq ft) and upstairs, in west Mesa about 12 miles from the interchange. A contract fell through in December, so ask why before offering.",
+"6730 E Hermosa Vista Dr #3":"The biggest upside: single-level, split bedrooms, a den and a 2-car garage in a gated complex where larger units sold for $355k–$370k this year. The listing says it needs TLC, so get a full inspection and budget $6k–$15k. Highest monthly cost of the top five.",
+"145 N 74th St #142":"Updated ground-floor unit with bedrooms on opposite sides. Priced fairly rather than cheaply, but it is the lowest monthly cost near the 60/202, and the HOA includes water and insurance. Small at 975 sq ft. Back on the market after a deal fell through.",
+"5230 E Brown Rd #107":"A 3-bed for roughly the price of the 2-beds that sold in this complex this year ($265k–$275k). Ground floor with a patio; the seller offers closing-cost help and it is FHA-eligible. Dated finishes.",
+"225 N Standage -- #52":"Updated 2-bed townhome in west Mesa; 3-bed units in the same complex sold for $286k–$288k. Built in 1968 and 12 miles from the interchange.",
+"222 W Brown Rd #1":"Big for the price at 1,343 sq ft, and units here sold for $260k–$295k this year. It needs a real cosmetic refresh (about $15k) and the area rates as noisy.",
+"854 S San Marcos Dr Unit 5A":"The newest home in the top ten (2013): 3 bedrooms, 1,489 sq ft and a low $141 HOA in Apache Junction. Priced near fair value rather than below it, but very livable.",
+"225 N Standage -- #119":"The largest home in the top ten: 3 beds, 2.5 baths, 1,656 sq ft with a remodeled kitchen, about 14% under same-complex sales. Single-pane windows mean higher summer power bills.",
+"886 W Galveston St #108":"Ground-floor, no-steps unit in a gated Chandler complex. Dated but tidy. Its comparable sales are spread out, so the value estimate is less certain.",
+"849 N Revere -- Unit B":"A cheap 3-bed, but one bathroom for two adults and built in 1963.",
+"7726 E Baseline Rd #266":"The closest home to the interchange (1.1 mi): a 2008 3-bed with 1,536 sq ft, new floors and an attached garage in a gated complex, about 10% under same-complex sales. Monthly cost is high for the list because of the price and the $295 HOA.",
+"860 N Mcqueen Rd #1121":"A 3-bed, 2.5-bath Chandler townhome priced under its complex, but dated, and one of the most expensive to carry each month.",
+"573 E Linda Ave":"The best-ranked actual house: no HOA, a 2-car garage plus a workshop, and the land is yours. Original 1981 kitchen and bath (budget about $12k). Apache Junction, 6 miles east.",
+"725 S Power Rd #217":"Updated 2nd-floor unit with a long balcony over the golf course, 2.3 miles from the interchange. Priced at fair value.",
+"5808 E Brown Rd #107":"Two-story townhome with two full baths plus a powder room, granite and stainless. Priced at fair value, 5 miles from the interchange."};
+const NEWCOMPS={"8024 N 48th Ln":[["4826 W Northern",240000,"Oct 2026",1244,"3/2",0.08],["8028 N 48th",250000,"Nov 2026",1246,"2/2.5",0.06],["8023 N 49th",260000,"Apr 2026",1246,"3/2.5",0.01]],"10411 N 11th Ave #37":[["10411 N 11th #11",167500,"Apr 2026",943,"2/2",0.03],["10411 N 11th #3",177900,"Mar 2026",1056,"2/1.5",0.05],["10216 N 7th #2",219000,"Oct 2026",864,"2/2",0.23]],"3524 W Dunlap Ave #129":[["3526 W Dunlap #146",145000,"Jun 2026",1108,"2/1.5",0.05],["3426 W Tangerine",189000,"Jun 2026",986,"2/2",0.35],["3131 W Clinton",365000,"Jun 2026",1250,"2/2",1.14]],"1022 E Romley Ave":[["1732 E Atlanta",340000,"Sep 2026",1120,"4/2",0.85],["1852 E Mobile",296100,"Dec 2026",1197,"4/1",0.98],["5409 S 11th",345000,"Nov 2026",1331,"3/2",0.3]],"8847 N 8th St #101":[["214 E Ruth #109",215000,"Oct 2026",952,"2/2",0.48],["10410 N Cave Creek #1029",247500,"Dec 2026",1038,"2/2",1.15],["10410 N Cave Creek #1071",269000,"Nov 2026",1038,"2/2",1.14]],"4867 W Palo Verde Dr":[["4898 W Palo Verde",215000,"Jul 2026",1098,"3/1.5",0.05],["5981 N 48th",215000,"Sep 2026",1098,"3/1.5",0.07],["4755 W Palo Verde",185000,"Mar 2026",1090,"3/1",0.15]],"4333 N 59th Ave":[["4146 N 56th",230000,"Oct 2026",1345,"3/2",0.33],["5706 W Sells",349000,"Apr 2026",1292,"3/2",0.21],["4022 N 55th",345000,"Sep 2026",1227,"4/2",0.63]],"1910 N 42nd Dr":[["4216 W Hubbell",354000,"May 2026",1296,"4/2",0.12],["2223 N 47th",349900,"Jun 2026",1421,"3/2",0.52],["4529 W Granada",369000,"Oct 2026",1312,"3/2",0.35]],"7863 N 49th Ave":[["7833 N 49th",260000,"Aug 2026",1656,"3/2.5",0.07],["7877 N 49th",237000,"Jun 2026",1656,"3/2.5",0.04],["7844 N 47th",260000,"May 2026",1656,"3/2.5",0.12]],"16602 N 25th St #214":[["18202 N Cave Creek #128",110000,"Dec 2026",836,"2/1",0.98],["16602 N 25th #225",172500,"Aug 2026",1136,"3/2",0.05],["16602 N 25th #129",165000,"Aug 2026",1136,"3/2",0.05]],"6550 N 47th Ave #137":[["6550 N 47th #129",241500,"Oct 2026",1364,"2/2.5",0.04],["6550 N 47th #131",241000,"Jun 2026",1454,"2/2.5",0.03],["6550 N 47th #113",224900,"Dec 2025",1454,"2/2.5",0.11]],"3955 W Wonderview Rd":[["4107 W Wonderview",195000,"Aug 2026",1005,"3/1",0.13],["4056 W Palomino",165000,"Dec 2026",924,"3/1",0.13],["4043 W Wonderview",189000,"Jun 2026",1005,"3/1",0.09]],"6550 N 47th Ave #106":[["6550 N 47th #129",241500,"Oct 2026",1364,"2/2.5",0.08],["6550 N 47th #131",241000,"Jun 2026",1454,"2/2.5",0.09],["6550 N 47th #113",224900,"Dec 2025",1454,"2/2.5",0.02]],"2025 W Elm St":[["2021 W Pierson",312000,"Apr 2026",1704,"3/2.5",0.03],["4716 N 20th",309000,"Apr 2026",1704,"3/2.5",0.08],["4750 N 20th",274500,"Nov 2026",1544,"2/2",0.04]],"330 S Beck Ave #116":[["616 S Hardy #114",280000,"Nov 2026",779,"2/2",0.27],["616 S Hardy #225",275000,"Aug 2026",779,"2/2",0.23],["1245 W 1st #219",295000,"Nov 2026",897,"2/2",0.16]],"1816 N 37th Ave":[["3538 W Palm",256000,"Jan 2026",1489,"3/2",0.19],["3902 W Monte Vista",335000,"May 2026",1500,"3/2",0.36],["3123 W Holly",345000,"Aug 2026",1404,"3/2",0.71]],"4828 W Orangewood Ave #105":[["4730 W Northern #2117",122000,"Oct 2026",770,"1/1",0.59],["8888 N 47th #240",200000,"Aug 2026",820,"2/2",1.4],["4810 W Manzanita",217000,"Jul 2026",939,"2/2",0.61]],"4604 S 5th St":[["4610 S 8th",132500,"Apr 2026",609,"1/1",0.37],["1010 E Chipman",250000,"Sep 2026",736,"2/1",0.56],["5431 S 5th",300000,"Aug 2026",780,"2/1",0.57]],"4750 E Moreland St":[["4760 E Moreland",200000,"Mar 2026",968,"2/1",0.02],["1251 N 47th",197000,"Feb 2026",968,"2/1.5",0.05],["4733 E Belleview",206000,"Jun 2026",968,"2/1.5",0.04]],"10828 N Biltmore Dr #118":[["10828 N Biltmore #162",215000,"Jul 2026",1036,"2/2",0],["2718 W Desert Cove",255000,"Apr 2026",1234,"2/2",0.08],["2724 W Desert Cove",270000,"Feb 2026",1234,"2/2",0.09]],"1130 E Butler Dr Unit A8":[["8819 N 12th",215000,"Sep 2026",924,"2/1.5",0.32],["8857 N 12th",210000,"Sep 2026",1023,"2/1.5",0.39],["214 E Ruth #109",215000,"Oct 2026",952,"2/2",0.82]],"830 S Dobson Rd #11":[["830 S Dobson #72",230000,"Aug 2026",784,"2/1",0.08],["720 S Dobson #39",215000,"May 2026",784,"2/1",0.22],["720 S Dobson #44",170000,"Feb 2026",784,"2/1",0.2]],"13700 N Fountain Hills Blvd #219":[["13700 N Fountain Hills #206",275000,"May 2026",1108,"2/2",0.02],["13700 N Fountain Hills #338",312500,"Sep 2026",1228,"2/2",0.1],["13700 N Fountain Hills #327",325000,"Jul 2026",1228,"2/2",0.05]],"2113 W Monroe St":[["2137 W Washington",185000,"Aug 2026",993,"2/1",0.16],["2302 W Monroe",360000,"Jul 2026",1139,"3/2",0.23],["2006 W Monroe",275000,"Oct 2026",1288,"2/2",0.14]],"1406 W Emerald Ave #116":[["1406 W Emerald #102",289000,"Feb 2026",1186,"2/2",0],["1406 W Emerald #118",225000,"Nov 2026",908,"2/2",0],["1406 W Emerald #121",220000,"Nov 2026",908,"2/2",0]],"1533 W Missouri Ave #6":[["1531 W Colter #1",224500,"Jul 2026",958,"2/1.5",0.24],["4646 N 11th #104",310000,"Dec 2026",950,"2/2",0.91],["4646 N 11th #115",321633,"Oct 2026",950,"2/2",0.87]],"40 W Southgate Ave":[["633 W Atlanta",106000,"Oct 2026",1382,"2/1",0.78],["915 W Tamarisk",328000,"Oct 2026",1206,"3/1",0.7],["209 E Jones",345000,"Jul 2026",1424,"3/2",0.26]],"5049 W Columbine Dr":[["4740 W Bloomfield",300000,"Aug 2026",1513,"3/2",0.37],["4845 W Sweetwater",363000,"Sep 2026",1296,"3/2",0.39],["4746 W Columbine",409000,"Apr 2026",1474,"3/2",0.35]],"602 E Euclid Ave":[["8631 S 6th",414000,"Jul 2026",2135,"4/2",0.05],["1114 E Desert",449000,"Jul 2026",2036,"4/2",0.48],["9832 S 4th",425000,"May 2026",2292,"4/2",0.71]],"2025 E Campbell Ave #346":[["2025 E Campbell #140",212500,"Sep 2026",1006,"2/2",0.02],["2025 E Campbell #120",220000,"May 2026",1006,"2/2",0.06],["2025 E Campbell #143",255000,"Apr 2026",1006,"2/2",0.02]],"5402 W Orchid Ln":[["8538 N 53rd",400000,"Aug 2026",1726,"3/2",0.13],["8521 N 53rd",402000,"Jun 2026",1681,"3/2",0.14],["8607 N 53rd",425000,"Apr 2026",1941,"3/2",0.09]],"3855 W Greenway Rd":[["3829 W Caribbean",395000,"Mar 2026",1490,"4/2",0.08],["3823 W Greenway",340000,"Oct 2026",1973,"3/2",0.08],["3837 W Acapulco",375000,"May 2026",1397,"4/2",0.12]],"1406 W Emerald Ave #113":[["1406 W Emerald #102",289000,"Feb 2026",1186,"2/2",0],["1406 W Emerald #118",225000,"Nov 2026",908,"2/2",0],["1406 W Emerald #121",220000,"Nov 2026",908,"2/2",0]],"5225 N 42nd Pkwy":[["5204 N 42nd",134000,"Nov 2026",924,"2/1",0.04],["5040 N 40th",135000,"Oct 2026",924,"2/1",0.32],["4049 W Reade",175000,"Sep 2026",924,"2/1",0.3]],"6100 N 36th Ave":[["4222 W Solano",368000,"Nov 2026",1888,"4/2",0.82],["3324 W Citrus",385000,"Aug 2026",1814,"4/2",0.43],["3629 W Claremont",365000,"Jul 2026",1758,"4/2",0.2]],"16805 E EL Lago Blvd #202":[["16657 E Gunsight #181",315000,"Sep 2026",865,"2/2",0.15],["17031 E El Lago #2164",330000,"May 2026",864,"2/2",0.3],["16624 E Palisades #104",207500,"Nov 2026",997,"2/2",0.69]],"2406 W Campbell Ave #144":[["2406 W Campbell #322",113500,"Jan 2026",1036,"3/2",0.01],["2646 W Wolf",130000,"Nov 2026",1088,"2/2",0.49],["4701 N 26th",170000,"Sep 2026",1088,"2/2",0.4]],"3511 E Baseline Rd #1083":[["3511 E Baseline #1237",230000,"Aug 2026",889,"2/1.5",0.09],["3511 E Baseline #1049",220000,"Jul 2026",889,"2/1.5",0.03],["3511 E Baseline #1034",214000,"Sep 2026",889,"2/1",0.07]],"11233 S Tomah St":[["4101 E Mandan",400000,"Aug 2026",1480,"2/2",0.31],["11215 S Tomah",439000,"Oct 2026",1892,"2/2",0.05],["4606 E Cheyenne",440000,"May 2026",1550,"2/1.5",0.44]],"4713 E Belleview St":[["4760 E Moreland",200000,"Mar 2026",968,"2/1",0.07],["1251 N 47th",197000,"Feb 2026",968,"2/1.5",0.1],["4733 E Belleview",206000,"Jun 2026",968,"2/1.5",0.02]],"15650 N 19th Ave #1194":[["2506 W Caribbean #2",330500,"Oct 2026",1574,"3/2.5",0.64],["15650 N 19th #1204",282500,"Jan 2026",1340,"2/2.5",0.05],["2548 W Kathleen",290000,"Oct 2026",1545,"3/2.5",0.76]]};
+const COMPS=Object.assign({},OLDCOMPS,NEWCOMPS);
+Object.assign(PHOTO,{"10411 N 11th Ave #37":"Updated: tile floors throughout, refreshed kitchen with stone-look counters and stainless appliances, kiva fireplace, private patio.","1022 E Romley Ave":"Basic: painted dark cabinets, white appliances, tile floors, plain bedrooms. Several photos are exterior or lot shots.","330 S Beck Ave #116":"Dated oak kitchen with black and white appliances, dark stone bath vanities, carpet in bedrooms. Living areas are virtually staged.","8847 N 8th St #101":"Updated: wood-look floors, white cabinets, tile, fresh paint. Ground floor.","6550 N 47th Ave #106":"Original 1991 finishes: oak cabinets, laminate counters, carpet. Clean but needs updating.","3524 W Dunlap Ave #129":"Updated: tile and wood-look floors, dark cabinets with stone counters, tiled tub surround."});
+Object.assign(VERDICT,{"10411 N 11th Ave #37":"An updated single-level 2-bed, 2-bath in north-central Phoenix, and one of the cheapest homes in the top ten to carry each month. Two units in this complex sold for $167k–$178k this spring, so the true discount is smaller than the model's figure; the case for it is condition and cost.",
+"3524 W Dunlap Ave #129":"The cheapest home in the top ten to carry, about $1,150 a month all-in: an updated 2-bed, 2-bath with 1,212 sq ft in west-central Phoenix. A unit next door sold for $145k in June. The $300 HOA covers the roof and sewer.",
+"8024 N 48th Ln":"A 3-bed Glendale townhome priced well under three sales right next door ($240k–$260k this year). The listing pitches it with rental income, so confirm when any lease ends before counting on moving in.",
+"1022 E Romley Ave":"A 4-bedroom house with its own lot and no HOA, listed six days ago, and priced under nearby 4-bed sales of $296k–$345k. Basic finishes and only one bathroom, which is tight for two adults until a second is added.",
+"8847 N 8th St #101":"Updated ground-floor 2-bed, 2-bath with 1,104 sq ft in north-central Phoenix. Nearby 2-beds sold for $215k–$269k, but none in this complex, so the estimate is less certain.",
+"4867 W Palo Verde Dr":"Remodeled 3-bed Glendale townhome after six price cuts; two matching units on the street sold for $215k this year. One bathroom.",
+"4333 N 59th Ave":"A 3-bed, 2-bath house with no HOA on a large lot in Maryvale, across from the GCU golf course. Nearby sales ranged $230k–$349k. Built in 1956 and back on the market after a deal fell through.",
+"1910 N 42nd Dr":"A HUD-owned 3-bed, 2-bath house sold as-is, with HVAC replaced in 2019. HUD lets buyers who will live in the home bid first. Nearby houses sold for $349k–$369k; budget for repairs, since the seller will make none.",
+"7863 N 49th Ave":"The biggest townhome near the top: 4 beds, 2.5 baths, 1,656 sq ft, priced under same-complex sales of $237k–$260k. Sold with a tenant in place.",
+"16602 N 25th St #214":"Freshly renovated 2-bed, 2-bath in north Phoenix for $150k, but small (825 sq ft) with a high $345 HOA.",
+"330 S Beck Ave #116":"Near ASU in Tempe, and each bedroom has its own bathroom, which suits two adults. Dated kitchen and staged photos. Nearby complexes sold for $275k–$295k but nothing in this one has sold lately, so treat the discount with caution.",
+"6550 N 47th Ave #137":"Renovated 2-bed, 2.5-bath Glendale townhome with 1,437 sq ft; units in the same complex sold for $225k–$241.5k.",
+"3955 W Wonderview Rd":"A $139k 3-bed townhome in west Phoenix where matching units sold for $165k–$195k. One bathroom.",
+"6550 N 47th Ave #106":"Same complex as #137 but with original 1991 finishes; about $8k of updating assumed.",
+"1816 N 37th Ave":"Listed as an investor special that needs renovation (about $25k assumed), on a large lot with no HOA.",
+"2025 W Elm St":"A 3-bed, 2.5-bath, 1,704 sq ft townhome in a gated central Phoenix complex near light rail; neighbors sold for $274.5k–$312k this year. Photos not reviewed, so find out why it is priced this far under.",
+"4604 S 5th St":"A 648 sq ft house on a lot zoned for multifamily that needs repairs. Really an investor or land play, not a home for two.",
+"4828 W Orangewood Ave #105":"A ground-floor 2-bed, 2-bath for $135k in Glendale. Its comparable sales are spread out, so the estimate is uncertain.",
+"13700 N Fountain Hills Blvd #219":"A refreshed 2-bed condo in Fountain Hills, about $45k under the latest same-complex sales ($275k–$325k)."});
+Object.assign(VERDICT,{"1406 W Emerald Ave #113":"A 2000-built 2-bed, 2-bath condo in west Mesa that has sat 399 days and been cut 14 times (from $319k). Units in the complex sold for $220k–$289k this year, and a listing this stale is where a lower offer has the best chance.","1406 W Emerald Ave #116":"Same complex as #113: a corner 2-bed, 2-bath with an attached 1-car garage, steps from the pool. Back on the market after a deal fell through."});
+
+const PH={"8024 N 48th Ln":"7085638|1,1_1,2_1,3_1,4_1,5_1","10411 N 11th Ave #37":"7092691|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","3524 W Dunlap Ave #129":"7107820|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","205 N 74th St #264":"7107429|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","1022 E Romley Ave":"7108156|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","1255 S Rialto -- #134":"6984053|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","8847 N 8th St #101":"7070960|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","4867 W Palo Verde Dr":"6982307|C,1_C,2_C,3_C,4_C,5_C,6_C,7_D,8_D,9_D","4333 N 59th Ave":"7013154|0,1_0","1910 N 42nd Dr":"7077417|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","7863 N 49th Ave":"7085635|0,1_0,2_0,3_0,4_0,5_0","16602 N 25th St #214":"7112274|1_2,2_2,3,3_2,4_2,5_2,6_2,7_2,8_2,9_2","6550 N 47th Ave #137":"7040456|1_8,2_8,3_8,4_8,5_8,6_8,7_8,8,8_8,9_8","3955 W Wonderview Rd":"7065726|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","6550 N 47th Ave #106":"7093999|1_5,2_5,3_5,4_5,5,5_4,6_4,7_4,8_4,9_4","2025 W Elm St":"7100245|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","330 S Beck Ave #116":"7100255|1_2,2,2_2,3_1,4_1,5_1,6_1,7_1,8_1,9_1","1816 N 37th Ave":"7097123|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0","4828 W Orangewood Ave #105":"7093471|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","6730 E Hermosa Vista Dr #3":"7106750|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","4604 S 5th St":"7083186|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","4750 E Moreland St":"7037912|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","10828 N Biltmore Dr #118":"7059737|U,1_U,2_U,3_U,4_T,5_T,6_T,7_T,8_T,9_T","1130 E Butler Dr Unit A8":"7104376|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","830 S Dobson Rd #11":"7059131|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","13700 N Fountain Hills Blvd #219":"7108692|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","2113 W Monroe St":"7084668|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","1406 W Emerald Ave #116":"7004417|1_6,2_6,3_6,4_6,5_6,6,6_6,7_6,8_6,9_6","1533 W Missouri Ave #6":"7054700|1_4,2_4,3_4,4,4_4,5_4,6_4,7_4,8_4,9_4","40 W Southgate Ave":"7106283|1_0,2,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","5049 W Columbine Dr":"7089812|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","602 E Euclid Ave":"7116193|0,1_0,2_0,3_0,4_0,5_0","2025 E Campbell Ave #346":"7052589|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","5402 W Orchid Ln":"7110741|1_9,2_9,3_7,4_7,5_7,6_7,7_7,8_7,9,9_7","3855 W Greenway Rd":"7078744|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","1406 W Emerald Ave #113":"6946926|I,1_I,2_I,3_I,4_I,5_I,6_I,7_I,8_I,9_I","5225 N 42nd Pkwy":"7114975|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","6100 N 36th Ave":"7065207|0,1_0,2_0,3_0,4_0,5_0,6_0","222 W Brown Rd #1":"7083473|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","225 N Standage -- #52":"7110579|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","653 W Guadalupe Rd #2021":"7096496|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","16805 E EL Lago Blvd #202":"7093331|1_5,2_5,3_5,4_5,5,5_5,6_5,7_5,8_5,9_5","2406 W Campbell Ave #144":"7088335|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","3511 E Baseline Rd #1083":"7048762|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","11233 S Tomah St":"7115498|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","145 N 74th St #142":"7082440|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","4713 E Belleview St":"7041097|1_4,2_4,3_4,4,4_4,5_4,6_4,7_4,8_4,9_4","15650 N 19th Ave #1194":"7020302|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","2646 N 43rd Ave Unit B":"6838438|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","225 N Standage -- #119":"7109189|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","7846 N 47th Ave":"7096515|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","5230 E Brown Rd #107":"7076510|1_3,2_3,3,3_3,4_3,5_3,6_3,7_3,8_3,9_3","330 S Beck Ave #211":"6946222|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","2238 E Portland St":"7088751|1_0,2,2_0,3_0,4_0,5_0,6_0,7_0,8_0","2255 W Laurie Ln":"7115029|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","849 N Revere -- Unit B":"7103320|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","7809 N 49th Ave":"7078796|1_3,2_3,3,3_3,4_3,5_3,6_3,7_3,8_3,9_3","4608 W Maryland Ave #144":"7041835|1_8,2_7,3_7,4_7,5_7,6_7,7_7,8,8_6,9_6","1425 E Desert Cove Ave #70":"7116185|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","10828 N Biltmore Dr #155":"7095628|1_4,2_4,3_4,4,4_4,5_4,6_4,7_4,8_4,9_4","1425 E Desert Cove Ave E #34":"7101081|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","6120 W Townley Ave":"6979709|1_3,2_3,3_3,4,4_3,5_3,6_3,7_3,8_3,9_3","720 S Dobson Rd #70":"7006018|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","854 S San Marcos Dr Unit 5A":"7092434|1_7,2_7,3_7,4_7,5_7,6_7,7,7_7,8_7,9_7","2719 E Windsor Ave":"7107160|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","10436 N 37th Ave":"7072361|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","16805 E EL Lago Blvd #201":"7094758|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","3726 W Hazelwood St":"7115463|1_2,2,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","6769 N 44th Ave":"7115919|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","4709 W Eva St":"7060642|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","2040 S Longmore -- #37":"7095900|1_3,2_3,3,3_3,4_3,5_3,6_3,7_3,8_3,9_3","7126 N 19th Ave #200":"7102971|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","725 S Power Rd #217":"7089728|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","1425 E Desert Cove Ave #68":"7089815|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","2950 W Louise Dr #108":"7046014|1_4,2_4,3_4,4,4_4,5_4,6_4,7_4,8_4,9_4","705 W Queen Creek Rd #1153":"7108887|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","11666 N 28th Dr Unit 265":"6905900|1_3,2_3,3,3_3,4_3,5_3,6_3,7_3,8_3,9_3","461 W Holmes Ave #356":"7092897|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","854 S San Marcos Dr Unit 5C":"7061706|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","600 S Dobson #154 Rd":"7084475|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1","16255 E Chiquita Dr #18":"7035615|1_4,2_4,3_4,4,4_4,5_4,6_4,7_4,8_4,9_4","3230 E Pinchot Ave #29":"7097738|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","510 W University Dr #208":"7029422|1_6,2_6,3_6,4_6,5_6,6,6_6,7_6,8_6,9_6","1718 S Longmore -- #13":"6975402|1_2,2,2_2,3_2,4_2,5_2,6_2,7_2,8_2,9_2","1234 N 36th St #105":"7100124|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","3404 W Echo Ln":"7082437|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","886 W Galveston St #108":"7091330|E,1_E,2_E,3_D,4_D,5_D,6_D,7_D,8_D,9_D","948 S Alma School Rd #17":"7107124|0,1_0,2_0,3_0,4_0,5_0,6_0,7_0,8_0,9_0","830 S Dobson Rd #94":"7099692|1,1_1,2_1,3_1,4_1,5_1,6_1,7_1,8_1,9_1"};
+
+const ROADS=[{"n":"60","e":0,"t":"Secondary Highway","c":[[-112.2448,33.5897],[-112.2257,33.5706],[-112.2153,33.5688],[-112.1944,33.5532],[-112.0989,33.5063]]},{"n":"10","e":1,"t":"Major Highway","c":[[-112.1041,33.4664],[-112.1858,33.4716],[-112.2743,33.4577]]},{"n":"10","e":1,"t":"Major Highway","c":[[-112.1001,33.4638],[-112.1007,33.4403],[-112.059,33.4386],[-112.0173,33.4334],[-111.9861,33.423],[-111.9722,33.4108],[-111.967,33.3796]]},{"n":"60","e":1,"t":"Major Highway","c":[[-111.4911,33.3813],[-111.967,33.3796]]},{"n":"10","e":1,"t":"Major Highway","c":[[-111.967,33.3796],[-111.9739,33.3205],[-111.9722,33.3049],[-111.9131,33.2128]]},{"n":"101","e":1,"t":"Beltway","c":[[-111.9072,33.6502],[-111.8766,33.5827],[-111.8853,33.4924],[-111.901,33.3952],[-111.894,33.2962]]},{"n":"202","e":1,"t":"Beltway","c":[[-111.6452,33.3824],[-111.6405,33.3952],[-111.6735,33.4525],[-111.7377,33.4924],[-111.8124,33.4594],[-111.8766,33.4438],[-111.9913,33.4282]]},{"n":"51","e":1,"t":"Beltway","c":[[-112.0329,33.4351],[-112.0486,33.5411],[-112.0156,33.6071],[-111.9999,33.6557]]},{"n":"17","e":1,"t":"Major Highway","c":[[-112.099,33.5036],[-112.1001,33.4638]]},{"n":"17","e":1,"t":"Major Highway","c":[[-112.1131,33.6726],[-112.1146,33.5914],[-112.0972,33.5688],[-112.0989,33.5063],[-112.099,33.5036]]},{"n":"101","e":1,"t":"Beltway","c":[[-112.2743,33.4577],[-112.2535,33.5914],[-112.2274,33.6557],[-112.1458,33.673],[-112.109,33.673]]},{"n":"202","e":1,"t":"Beltway","c":[[-111.9706,33.2962],[-111.8193,33.2962],[-111.6648,33.3292],[-111.6452,33.3824]]},{"n":"101","e":1,"t":"Beltway","c":[[-112.109,33.673],[-112.0538,33.673],[-111.9096,33.6557],[-111.9072,33.6502]]},{"n":"17","e":1,"t":"Major Highway","c":[[-112.1128,33.6852],[-112.1131,33.6726]]},{"n":"347","e":0,"t":"Secondary Highway","c":[[-112.0081,33.1704],[-112.0022,33.1749],[-111.9797,33.2467],[-111.9752,33.2512],[-111.9483,33.2556]]},{"n":"87","e":0,"t":"Secondary Highway","c":[[-111.8392,33.2033],[-111.8407,33.3065]]},{"n":"87","e":0,"t":"Secondary Highway","c":[[-111.8407,33.2063],[-111.8407,33.2033]]},{"n":"87","e":0,"t":"Secondary Highway","c":[[-111.8392,33.4545],[-111.8422,33.4679],[-111.7988,33.4993],[-111.7659,33.5083],[-111.7405,33.5218],[-111.7256,33.5352],[-111.7181,33.5576],[-111.6897,33.5756],[-111.6553,33.5831],[-111.6239,33.5816],[-111.6,33.589],[-111.5716,33.6174],[-111.5297,33.6488],[-111.5013,33.6787],[-111.5013,33.6997],[-111.5103,33.7266]]}];
+{
+const HUB=[33.386667,-111.648056];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF=new Intl.NumberFormat('en-US'),CF=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const usd=n=>CF.format(Math.round(n)),num=n=>NF.format(n),NB='\u00a0';
+const NF1=new Intl.NumberFormat('en-US',{maximumFractionDigits:1}),FX=[0,1,2].map(d=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})),fx=(n,d)=>FX[d].format(n);
+const k$=n=>'$'+NF1.format(Math.round(n/100)/10)+'k';
+const pct=x=>Math.round(x*100)+'%';
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lin=(x,a,b)=>cl((x-a)/(b-a),0,1)*100;
+const dist=(a,b,c,d)=>{const t=Math.PI/180,x=(d-b)*t*Math.cos((a+c)/2*t),y=(c-a)*t;return 3958.8*Math.hypot(x,y)};
+const TYPE={S:'House',T:'Townhome',C:'Condo'};
+const AREA=o=>/Phoenix|Glendale|Paradise Valley/.test(o.city)?'px':/Tempe|Scottsdale|Fountain Hills/.test(o.city)?'ts':'ev';
+const CITY={AJ:'Apache Junction',STV:'San Tan Valley',FH:'Fountain Hills'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),WIDE=matchMedia('(min-width: 1100px)'),DARK=matchMedia('(prefers-color-scheme: dark)');
+const smooth=()=>RM.matches?'auto':'smooth';
+const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>';
+document.documentElement.style.setProperty('--house',`url("data:image/svg+xml,${encodeURIComponent(HOUSE.replace('currentColor','#8a949e'))}")`);
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHEV=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+const IMG=(m,s)=>`https://ssl.cdn-redfin.com/photo/86/bigphoto/${m.slice(-3)}/${m}_${s}.jpg`;
+function photosFor(a){const v=PH[a];if(!v)return[];const [m,s]=v.split('|'),st=s.split(','),p=st.findIndex(x=>!x.includes('_'));if(p>0)st.unshift(st.splice(p,1)[0]);return st.map(x=>IMG(m,x))}
+const addr=o=>o.a.replace(' -- ',' ');
+const seen={};
+const homes=H.map((h,i)=>{const [a,city,zip,t,p,bd,ba,sf,lot,yb,dom,hoa,lat,lng0,sub,path,flags,upd,yrs,gar,hoaInc,orig,drops,ls,sch,noise,walk,tax,est,lo,hi,n,ad,ss,rent,vis,rehab0]=h;
+ const f=flags?flags.split(','):[],rehab=rehab0>=0?rehab0:(f.includes('fixer')?15000:upd>=3?1000:5000);
+ const key=lat.toFixed(4)+','+lng0.toFixed(4),dup=seen[key]=(seen[key]||0)+1,lng=lng0+(dup-1)*.0007;
+ return {i,a,city:CITY[city]||city,zip,t,p,bd,ba,sf,lot,yb,dom,hoa,lat,lng,sub,url:'https://www.redfin.com/AZ/'+path,f,upd,yrs,gar:parseInt(String(gar)[0]||'0'),hoaInc,orig,drops,ls,sch,noise,walk,tax,est,lo,hi,n,ad,ss,rent:ZR[a]?ZR[a][0]:rent,rentSrc:ZR[a]?ZR[a][1]:'area estimate from nearby rental listings',vis,rehab,dH:dist(lat,lng0,HUB[0],HUB[1]),photos:photosFor(a)}});
+const PRE={bal:[35,20,15,12,10,8],deal:[50,15,10,10,10,5],cheap:[25,40,10,10,10,5],eq:[30,15,30,10,10,5],near:[30,15,15,10,10,20]};
+const WK=['v','c','e','l','k','o'],WN=['Value','Monthly','Equity','Livability','Condition','Location'];
+const state={all:false,open:new Set(),view:'list',rent:{}};
+function A(){return {down:Math.max(0,+$('down').value||0),rate:(+$('rate').value)/100,grow:(+$('grow').value)/100,basis:$('basis').value}}
+const STL={S:.023,T:.032,C:.042};
+function offer(o){const why=[];let d=STL[o.t];why.push(`${TYPE[o.t].toLowerCase()}s here sell about ${fx(d*100,1)}% under asking`);
+ if(o.dom>=180){d+=.03;why.push(`${o.dom} days on market`)}else if(o.dom>=90){d+=.02;why.push(`${o.dom} days on market`)}else if(o.dom>=45){d+=.01;why.push(`${o.dom} days on market`)}else if(o.dom<10){d-=.01;why.push('brand-new listing')}
+ if(o.drops>=3){d+=.01;why.push(`${o.drops} price cuts already`)}
+ if(o.f.includes('relist')){d+=.005;why.push('back on market after a deal fell through')}
+ const gapL=o.est?(o.est-o.p)/o.est:0;if(gapL>.15&&o.dom<30){d=Math.max(0,d-.02);why.push('priced well under value and fresh, so expect other offers')}
+ let note='';if(o.f.includes('short')){d=0;note='Short sale: the lender sets the price, so offer at asking and expect a slow approval.'}
+ if(o.f.includes('hud')){d=Math.min(d,.01);note='HUD home: bid close to asking during the owner-occupant window.'}
+ let price=Math.round(o.p*(1-d)/500)*500,capped=false;if(o.est&&price>o.est){price=Math.round(o.est/500)*500;capped=true}
+ const lo=Math.round(o.p*(1-d-.02)/500)*500,hi=Math.min(o.p,Math.round(o.p*(1-Math.max(0,d-.02))/500)*500);
+ return {price,d:1-price/o.p,lo:Math.min(lo,price),hi:Math.max(hi,price),why,note,capped}}
+function W(){return WK.map(k=>+$('w-'+k).value)}
+function pmt(L,r){const m=r/12;return m?L*m/(1-(1+m)**-360):L/360}
+function calc(o,a,w){
+ const of=offer(o),P=a.basis==='offer'?of.price:o.p;
+ const down=Math.min(a.down,P*0.97),L=P-down,dpp=down/P,pi=pmt(L,a.rate),int=L*a.rate/12,prin=pi-int;
+ const tx=(o.tax>100?o.tax:P*.0045)/12,ins=(o.t==='S'?1500:o.t==='T'?(/insurance|roof/.test(o.hoaInc)?650:1100):650)/12,pmi=dpp<.2?L*.006/12:0;
+ const age=2026-(o.yb||1985),mt=P*((o.t==='S'?.01:.005)+(age>40?.002:0))/12;
+ const total=pi+tx+ins+pmi+o.hoa+mt,dead=int+tx+ins+pmi+o.hoa+mt;
+ const conf=!o.est?0:(o.n>=6&&o.ad<=1.2?(o.t!=='S'&&!o.ss?.7:1):o.n>=4?.7:.4),gap=o.est?(o.est-P-o.rehab)/o.est:0;
+ const sV=lin(gap*conf,-.15,.15),sC=.5*lin(-total,-2900,-1700)+.5*lin(-dead,-2400,-1400);
+ const sE=cl((o.t==='S'?75:o.t==='T'?60:45)+(o.t==='S'&&o.lot>5000?10:0)-(o.hoa>350?15:o.hoa>250?8:0)+(o.yb>=2000?10:o.yb>=1985?5:o.yb<1970?-10:0)+(o.bd>=3?5:0),0,100);
+ const sL=cl((Math.floor(o.ba)>=2?40:o.ba>=1.5?20:0)+(o.f.includes('split')?12:0)+lin(o.sf,800,1500)*.25+(o.gar>=2?15:o.gar===1?10:o.f.includes('carport')?4:0)+(o.f.includes('loft')?8:0)+(o.bd>=3?8:0),0,100);
+ const kt=cl(55+Math.min(30,o.upd*7)+(/20(1[8-9]|2\d)/.test(o.yrs)?10:0)-(o.f.includes('fixer')?12:0)-(o.f.includes('solarL')?15:0)-(age>55?10:0)+(o.f.includes('assum')?5:0)-(o.f.includes('short')?20:0),0,100);
+ const sK=o.vis>0?.4*kt+.6*o.vis*10:kt;
+ const sO=.55*lin(-o.dH,-24,-2)+.25*(o.noise?o.noise*10:60)+.2*(o.sch?lin(o.sch,2,8):50);
+ const fs=[sV,sC,sE,sL,sK,sO],ws=w.reduce((x,y)=>x+y,0)||1,s=fs.reduce((x,v,j)=>x+v*w[j],0)/ws;
+ const m=a.rate/12,B=m?L*(1+m)**60-pi*((1+m)**60-1)/m:L-pi*60,v5=(o.est||o.p)*(1+a.grow)**5,eq5=v5-B,cashIn=down+P*.03+o.rehab;
+ return {s,fs,down,L,pi,int,prin,tx,ins,pmi,mt,total,dead,gap,conf,eq5,cashIn,v5,of,P}}
+function tags(o){const t=[];
+ if(o.f.includes('short'))t.push(['Short sale: lender must approve','warn']);
+ if(o.f.includes('relist'))t.push(['Back on market after a deal fell through','warn']);
+ if(o.f.includes('fixer'))t.push(['Needs work','warn']);
+ if(o.f.includes('tenant'))t.push(['Tenant in place','warn']);
+ if(o.f.includes('solarL'))t.push(['Leased solar','warn']);
+ if(o.ba<2)t.push(['Under 2 full baths','warn']);
+ if(o.drops>=3)t.push([o.drops+' price cuts','']);
+ if(o.f.includes('conc'))t.push(['Seller offers concessions','']);
+ if(o.f.includes('assum'))t.push(['Assumable loan mentioned','']);
+ if(o.gar>=1)t.push([o.gar+'-car garage','']);else if(o.f.includes('carport'))t.push(['Carport','']);
+ if(o.f.includes('split'))t.push(['Split bedrooms','']);
+ if(o.f.includes('loft'))t.push(['Den, loft or office','']);
+ if(o.f.includes('pool'))t.push(['Community pool','']);
+ if(o.f.includes('gated'))t.push(['Gated','']);
+ if(!o.hoa)t.push(['No HOA','']);
+ return t}
+
+/* ---------- Cards ---------- */
+const cards=new Map();
+function getCard(o){let li=cards.get(o.i);if(li)return li;
+ li=document.createElement('li');li.className='card';li.id='h'+o.i;li.dataset.i=o.i;
+ const ad=esc(addr(o)),n=o.photos.length;
+ li.innerHTML=`<div class="c-main"><div class="gal${n?'':' off'}" role="group" aria-label="Photos of ${ad}">
+ <div class="track">${o.photos.map((u,j)=>`<img src="${u}" alt="Photo ${j+1} of ${n}, ${ad}" width="1280" height="960" loading="lazy" decoding="async" draggable="false">`).join('')}</div>
+ <a class="ph" href="${esc(o.url)}" target="_blank" rel="noopener">${HOUSE}<span>Photos are on the listing</span><b>View Listing ↗</b></a>
+ <span class="rank" aria-hidden="true"></span>
+ ${n>1?`<button type="button" class="nav prev" data-nav="-1" aria-label="Previous photo">${CHEV(-1)}</button><button type="button" class="nav next" data-nav="1" aria-label="Next photo">${CHEV(1)}</button><span class="count" aria-hidden="true">1 / ${n}</span>`:''}
+ </div><div class="c-body"></div></div><div class="c-det" id="d${o.i}" hidden></div>`;
+ const tr=li.querySelector('.track');let raf=0;
+ tr.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;updCount(li.querySelector('.gal'))})},{passive:true});
+ li.querySelector('.c-det').addEventListener('animationend',e=>e.currentTarget.classList.remove('anim'));
+ cards.set(o.i,li);return li}
+function updCount(g){const c=g.querySelector('.count');if(!c)return;const tr=g.querySelector('.track'),vis=[...tr.querySelectorAll('img:not([hidden])')],w=tr.clientWidth||1;c.textContent=Math.min(vis.length,Math.round(tr.scrollLeft/w)+1)+' / '+vis.length}
+function navGal(b){const g=b.closest('.gal'),tr=g.querySelector('.track'),w=tr.clientWidth,dir=+b.dataset.nav,max=tr.scrollWidth-w;
+ let x=tr.scrollLeft+dir*w;if(x>max+2)x=0;else if(x<-2)x=max;tr.scrollTo({left:x,behavior:smooth()})}
+function body(r,pos){const o=r.o,c=r.c,open=state.open.has(o.i),gp=Math.round(c.gap*100),s=Math.round(c.s);
+ return `<div class="c-head"><div><h3><span class="sr">Rank ${pos}: </span>${esc(addr(o))}</h3><p class="meta">${esc(o.city)} ${o.zip} · ${TYPE[o.t]} · ${o.bd}${NB}bd · ${o.ba}${NB}ba · ${num(o.sf)}${NB}sq${NB}ft · built ${o.yb||'n/a'}</p></div><div class="score" style="--s:${s}" role="img" aria-label="Score ${s} out of 100"><b>${s}</b><small aria-hidden="true">score</small></div></div>
+ <div class="px"><div><span>Asking</span><b>${k$(o.p)}</b></div>${ARROW}<div class="off"><span>Suggested offer</span><b>${k$(c.of.price)}</b></div>${o.est?`<p class="gapb ${gp>=8?'good':gp<0?'bad':''}">${gp>=0?gp+'% under':-gp+'% over'} fair value (${k$(o.est)})${o.rehab>=5000?' after fix‑up':''}</p>`:''}</div>
+ <dl class="kp"><div><dt>All‑in monthly</dt><dd>${usd(c.total)}</dd></div><div><dt>Builds equity</dt><dd>${usd(c.prin)}/mo</dd></div><div><dt>HOA</dt><dd>${o.hoa?usd(o.hoa)+'/mo':'None'}</dd></div><div><dt>To the 60/202</dt><dd>${fx(o.dH,1)}${NB}mi</dd></div></dl>
+ ${VERDICT[o.a]?`<p class="why">${esc(VERDICT[o.a])}</p>`:''}
+ <div class="fac" aria-label="Factor scores">${WN.map((n,j)=>{const v=Math.round(c.fs[j]);return `<div><span>${n}</span><em>${v}</em><i><b style="width:${v}%"></b></i></div>`}).join('')}</div>
+ <ul class="tags">${tags(o).map(t=>`<li class="${t[1]}">${esc(t[0])}</li>`).join('')}</ul>
+ <div class="acts"><button type="button" class="btn pri" data-open="${o.i}" aria-expanded="${open}" aria-controls="d${o.i}">${open?'Hide Analysis':'Full Analysis'}</button><button type="button" class="btn" data-map="${o.i}">Show on Map</button><a class="btn link" href="${esc(o.url)}" target="_blank" rel="noopener">View Listing<span aria-hidden="true">${NB}↗</span><span class="sr"> (opens Redfin in a new tab)</span></a></div>`}
+function detail(o,c){
+ const lo=o.lo||o.est,hi=o.hi||o.est,min=Math.min(lo,o.p,c.of.price)*.93,max=Math.max(hi,o.p)*1.05,X=v=>((v-min)/(max-min)*100).toFixed(1);
+ const comps=COMPS[o.a];
+ const parts=[['Principal (equity)',c.prin,1],['Interest',c.int],['Property tax',c.tx],['Insurance',c.ins],['PMI',c.pmi],['HOA',o.hoa],['Upkeep fund',c.mt]].filter(x=>x[1]>0),mx=Math.max(...parts.map(x=>x[1]));
+ const rs=state.rent[o.i]||{R:Math.round(o.rent),v:5,g:8};
+ return `<div class="blk"><h4>Price vs. Fair Value</h4>${o.est?`<div class="vbar" role="img" aria-label="Fair value range ${k$(lo)} to ${k$(hi)}, estimate ${k$(o.est)}; asking ${k$(o.p)}; suggested offer ${k$(c.of.price)}"><span class="rg" style="left:${X(lo)}%;width:${Math.max(1,X(hi)-X(lo))}%"></span><span class="mk fv" style="left:${X(o.est)}%"></span><span class="mk ask" style="left:${X(o.p)}%"></span><span class="mk off" style="left:${X(c.of.price)}%"></span></div>
+ <ul class="vkey"><li class="ask">Asking ${usd(o.p)}</li><li class="off">Offer ${usd(c.of.price)}</li><li class="fv">Fair value ${usd(o.est)} <span>(range ${k$(lo)}–${k$(hi)})</span></li></ul>
+ <p>Based on ${o.n} similar sales averaging ${fx(o.ad,1)}${NB}mi away${o.ss?`, ${o.ss} of them in the same complex`:''}. ${o.rehab?`An estimated fix‑up of ${usd(o.rehab)} is counted against the price. `:''}Confidence: ${c.conf>=1?'good':c.conf>=.7?'fair':'low'}.</p>`:'<p>Not enough similar sales to estimate a fair value.</p>'}
+ ${comps?`<div class="tbl"><table><thead><tr><th scope="col">Recent sale</th><th scope="col">Sold</th><th scope="col" class="n">Price</th><th scope="col" class="n">Sq${NB}ft</th><th scope="col">Bd/Ba</th></tr></thead><tbody>${comps.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[2])}</td><td class="n">${usd(x[1])}</td><td class="n">${num(x[3])}</td><td>${esc(x[4])}</td></tr>`).join('')}</tbody></table></div>`:''}</div>
+ <div class="blk"><h4>Suggested Offer: ${usd(c.of.price)} <span class="note">(${fx(c.of.d*100,1)}% under asking)</span></h4><p>A likely‑accepted range is ${usd(c.of.lo)}–${usd(c.of.hi)}. Why: ${esc(c.of.why.join('; '))}.${c.of.capped?' Capped at the fair‑value estimate so you never pay above it.':''} ${esc(c.of.note)}</p><p>${o.f.includes('conc')?'The seller already advertises concessions: ask for them as closing‑cost or rate‑buydown credit on top of the price. ':''}Offering ${usd(o.p-c.of.price)} under asking saves about ${usd(pmt(o.p-c.of.price,A().rate))}/mo on the mortgage.</p></div>
+ <div class="blk"><h4>Monthly Cost: ${usd(c.total)}</h4><p class="note">At ${usd(c.P)} with ${usd(c.down)} down. Loan ${usd(c.L)}; cash to close about ${usd(c.down+c.P*.03)}${o.rehab?` plus ${usd(o.rehab)} fix‑up`:''}.</p><div class="cost">${parts.map(x=>`<div><span>${x[0]}</span><i class="${x[2]?'eq':''}" style="width:${(x[1]/mx*100).toFixed(0)}%"></i><em>${usd(x[1])}</em></div>`).join('')}</div>
+ <p><b>Rent vs. own:</b> renting a similar place costs about ${usd(o.rent)}/mo (${esc(o.rentSrc)}). Owning costs ${usd(c.total)}/mo, of which ${usd(c.dead)} is gone for good (interest, tax, insurance, HOA, upkeep). ${c.dead<o.rent?`That’s ${usd(o.rent-c.dead)} a month less than rent you’d never see again.`:`That’s ${usd(c.dead-o.rent)} a month more than renting, so the case for buying rests on price growth and the below‑value purchase.`}</p></div>
+ <div class="blk"><h4>5 Years From Now</h4><p>If values grow ${fx(A().grow*100,1)}% a year, the home is worth about ${usd(c.v5)} and the loan balance is about ${usd(c.v5-c.eq5)}, leaving roughly <b>${usd(c.eq5)}</b> of equity for ${usd(c.cashIn)} put in up front.</p>
+ ${o.f.includes('fixer')||o.rehab>=8000?`<p><b>70% rule check</b> (the flipper’s ceiling): 70% of fair value minus repairs is ${usd(.7*(o.est||o.p)-o.rehab)}. You’re buying to live in it, so you can pay more than that, but the further above it you go, the thinner the safety margin.</p>`:''}
+ <h4 style="margin-top:10px">If You Rent It Out Later</h4><div class="minif"><label for="r${o.i}">Rent ($/mo)<input id="r${o.i}" name="rent-${o.i}" data-rent="${o.i}" type="number" inputmode="numeric" autocomplete="off" min="0" step="25" value="${rs.R}"></label><label for="v${o.i}">Vacancy %<input id="v${o.i}" name="vacancy-${o.i}" data-rent="${o.i}" type="number" inputmode="decimal" autocomplete="off" min="0" max="50" value="${rs.v}"></label><label for="g${o.i}">Management %<input id="g${o.i}" name="mgmt-${o.i}" data-rent="${o.i}" type="number" inputmode="decimal" autocomplete="off" min="0" max="30" value="${rs.g}"></label></div><div id="rl${o.i}" aria-live="polite">${rentLater(o,c)}</div></div>
+ <div class="blk full"><h4>Facts &amp; Photo Review</h4><p>${PHOTO[o.a]?esc(PHOTO[o.a])+' ':''}${o.hoaInc?`HOA covers ${esc(o.hoaInc)}. `:''}Property tax ${o.tax>100?usd(o.tax)+'/yr':'not listed (estimated)'}. ${o.dom} days on market${o.orig&&o.orig>o.p?`, down from ${usd(o.orig)}`:''}. ${o.ls&&!/—/.test(o.ls)?`Last sold ${o.ls.split(':')[0]} for ${usd(+o.ls.split(':')[1])}. `:''}${o.sch?`Nearby schools average ${o.sch}/10. `:''}${o.noise?`Noise score ${o.noise}/10 (10 = silent). `:''}Subdivision: ${esc(o.sub)}.</p></div>`}
+function rentLater(o,c){const rs=state.rent[o.i]||{R:o.rent,v:5,g:8},R=+rs.R||0,v=(+rs.v||0)/100,g=(+rs.g||0)/100;
+ const eff=R*(1-v-g),cf=eff-c.total,noi=eff*12-(c.tx+c.ins+o.hoa+c.mt)*12,cap=noi/(c.P+o.rehab),coc=cf*12/(c.down+c.P*.03+o.rehab||1),one=R/c.P*100,fifty=R*.5-c.pi;
+ return `<div class="tbl"><table><tbody><tr><td>Cash flow after all costs</td><td class="n"><b>${cf>=0?'+':'−'}${usd(Math.abs(cf))}/mo</b></td></tr><tr><td>Cap rate (return ignoring the loan)</td><td class="n">${fx(cap*100,1)}%</td></tr><tr><td>Cash‑on‑cash return</td><td class="n">${fx(coc*100,1)}%</td></tr><tr><td>1% rule (rent ÷ price)</td><td class="n">${fx(one,2)}% · ${one>=1?'passes':'misses'}</td></tr><tr><td>50% rule estimate</td><td class="n">${fifty>=0?'+':'−'}${usd(Math.abs(fifty))}/mo</td></tr></tbody></table></div><p class="note">At today’s rates few homes here cash‑flow as rentals; the backup plan works best if the payment is low or you refinance later.</p>`}
+
+/* ---------- Render ---------- */
+let rows=[],cur=new Map(),t3Key=null,queued=0;
+function schedule(){if(queued)return;queued=requestAnimationFrame(()=>{queued=0;render()})}
+function render(){
+ const a=A(),w=W();
+ $('o-down').textContent=usd(a.down);$('o-rate').textContent=fx(a.rate*100,2)+'%';$('o-grow').textContent=fx(a.grow*100,1)+'%';$('f-rate').textContent=fx(a.rate*100,2)+'%';
+ WK.forEach((k,j)=>$('o-'+k).textContent=w[j]);
+ const ws=w.reduce((x,y)=>x+y,0)||1;$('wbar').innerHTML=WN.map((n,j)=>`<div><span>${n}</span><i style="width:${(w[j]/ws*100).toFixed(1)}%"></i><em>${Math.round(w[j]/ws*100)}%</em></div>`).join('');
+ const types=['S','T','C'].filter(t=>$('t-'+t).checked),minba=+$('minba').value,maxhoa=+$('maxhoa').value,sort=$('sort').value,area=$('area').value,maxd=+$('maxd').value,maxp=+$('maxp').value;
+ rows=homes.map(o=>({o,c:calc(o,a,w)})).filter(r=>types.includes(r.o.t)&&r.o.ba>=minba&&r.o.hoa<=maxhoa&&r.o.dH<=maxd&&r.o.p<=maxp&&(area==='all'||AREA(r.o)===area));
+ const key={s:r=>-r.c.s,gap:r=>-r.c.gap,tot:r=>r.c.total,p:r=>r.o.p,d:r=>r.o.dH}[sort];rows.sort((x,y)=>key(x)-key(y));
+ cur=new Map(rows.map((r,j)=>[r.o.i,{r,pos:j+1}]));
+ const shown=state.all?rows:rows.slice(0,25),n=rows.length;
+ $('rank-title').textContent=state.all||n<=25?`${n<=25&&!state.all?'Top '+n:'All '+n+' Matching Homes'}, Ranked`:'Top 25, Ranked';
+ const sa=$('showall');sa.hidden=n<=25;sa.textContent=state.all?'Show Top 25 Only':`Show All ${n} Matching Homes`;sa.setAttribute('aria-expanded',state.all);
+ const list=$('list');
+ if(!shown.length){list.innerHTML='<li class="empty"><p>No homes match these filters.</p><button type="button" class="btn" data-reset>Reset Filters</button></li>'}
+ else{list.querySelector('.empty')?.remove();
+  const keep=new Set(shown.map(r=>r.o.i));[...list.children].forEach(el=>{if(!keep.has(+el.dataset.i))el.remove()});
+  shown.forEach((r,j)=>{const li=getCard(r.o);updCard(li,r,j+1);if(list.children[j]!==li)list.insertBefore(li,list.children[j]||null)})}
+ renderTop3();syncMap();writeURL()}
+function updCard(li,r,pos){const o=r.o,open=state.open.has(o.i);
+ li.classList.toggle('top',pos<=5);li.querySelector('.rank').textContent='#'+pos;
+ li.querySelector('.c-body').innerHTML=body(r,pos);
+ const d=li.querySelector('.c-det');d.hidden=!open;d.innerHTML=open?detail(o,r.c):''}
+function renderTop3(){const t=rows.slice(0,3),key=t.map(r=>r.o.i).join(),ol=$('top3');
+ if(key!==t3Key){t3Key=key;ol.innerHTML=t.length?t.map((r,j)=>`<li><button type="button" class="t3" data-goto="${r.o.i}"><span class="t3-img" data-img>${r.o.photos[0]?`<img src="${r.o.photos[0]}" alt="" width="1280" height="960" decoding="async"${j===0?' fetchpriority="high"':''}>`:''}<span class="t3-rk">#${j+1}</span></span><span class="t3-dyn"></span></button></li>`).join(''):'<li class="t3-empty">No homes match the current filters.</li>'}
+ ol.querySelectorAll('.t3-dyn').forEach((el,j)=>{const {o,c}=t[j];el.innerHTML=`<span class="t3-a">${esc(addr(o))}</span><span class="t3-m">${esc(o.city)} · ${TYPE[o.t]} · ${o.bd}${NB}bd/${o.ba}${NB}ba</span><span class="t3-p"><b>${k$(c.of.price)}</b> offer · asking ${k$(o.p)}</span><span class="t3-s">${usd(c.total)}/mo all‑in · ${o.est?pct(c.gap)+' under value':'no value estimate'}</span>`})}
+function popupHtml(i){const e=cur.get(i);if(!e)return '<p>Not in the current filter.</p>';const {r,pos}=e,o=r.o,c=r.c;
+ return `<div class="pop"><div class="pop-img" data-img>${o.photos[0]?`<img src="${o.photos[0]}" alt="" width="1280" height="960" decoding="async">`:''}</div><p class="pop-rk">#${pos} · ${TYPE[o.t]} · ${o.bd}${NB}bd / ${o.ba}${NB}ba</p><p class="pop-a">${esc(addr(o))}</p><p class="pop-c">${esc(o.city)} ${o.zip}</p><p class="pop-px">Asking ${k$(o.p)} → offer <b>${k$(c.of.price)}</b></p><p class="pop-sub">${usd(c.total)}/mo all‑in · ${o.est?pct(c.gap)+' under value':'no value estimate'}</p><div class="pop-acts"><button type="button" class="btn pri sm" data-goto="${o.i}">Full Analysis</button><a class="btn sm" href="${esc(o.url)}" target="_blank" rel="noopener">Listing${NB}↗</a></div></div>`}
+
+/* ---------- Map ---------- */
+let map=null,tiles=null,fallback=false,pendingFit=true,fitKey='',mapW=0,hlId=null,lastTop=[];
+const markers=new Map(),dots=new Map(),POP={maxWidth:260,minWidth:228,autoPanPadding:[16,16]};
+const TOWNS=[['Downtown Phoenix',33.4484,-112.074],['North Phoenix',33.64,-112.07],['Glendale',33.5387,-112.186],['Tempe',33.4255,-111.94],['Scottsdale',33.4942,-111.9261],['Ahwatukee',33.3406,-111.9849],['Mesa',33.4152,-111.8315],['Gilbert',33.3528,-111.789],['Chandler',33.3062,-111.8413],['Apache Junction',33.4151,-111.5496],['Queen Creek',33.2487,-111.6343],['Fountain Hills',33.6117,-111.7174]];
+const tileUrl=()=>DARK.matches?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const lbl=(cls,text)=>L.divIcon({className:'lbl '+cls,html:`<span>${text}</span>`,iconSize:[0,0]});
+function initMap(){
+ if(!window.L){$('mapmsg').textContent='The map couldn’t load. Check your internet connection, then reload the page.';$('mapmsg').hidden=false;return}
+ map=L.map('lmap',{zoomSnap:.5,scrollWheelZoom:false,zoomAnimation:!RM.matches,fadeAnimation:!RM.matches,markerZoomAnimation:!RM.matches}).setView(HUB,10);
+ map.on('focus click',()=>map.scrollWheelZoom.enable());map.on('blur mouseout',()=>map.scrollWheelZoom.disable());
+ tiles=L.tileLayer(tileUrl(),{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ let ok=0,bad=0;tiles.on('tileload',()=>ok++);tiles.on('tileerror',()=>{if(++bad>=3&&!ok)useFallback()});
+ DARK.addEventListener('change',()=>{if(tiles&&!fallback)tiles.setUrl(tileUrl())});
+ [5,10,20].forEach(mi=>{L.circle(HUB,{radius:mi*1609.34,className:'ring',interactive:false,fill:false,weight:1.5}).addTo(map);L.marker([HUB[0]+mi/69.05,HUB[1]],{icon:lbl('ringl',mi+' mi'),interactive:false,keyboard:false}).addTo(map)});
+ L.marker(HUB,{icon:L.divIcon({className:'hubwrap',html:'<span class="hub"></span><span class="hublbl">US‑60 × Loop 202</span>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-500}).addTo(map);
+ new ResizeObserver(es=>{const w=es[0].contentRect.width;const was=mapW;mapW=w;if(w>0){map.invalidateSize({pan:false});if(pendingFit||!was)doFit()}}).observe($('lmap'));
+}
+function useFallback(){if(fallback||!map)return;fallback=true;map.removeLayer(tiles);
+ const SH={'10':'I‑10','17':'I‑17','60':'US‑60','101':'Loop 101','202':'Loop 202'},best={};
+ ROADS.forEach(r=>{L.polyline(r.c.map(p=>[p[1],p[0]]),{className:'road'+(r.e?' fwy':''),interactive:false,weight:r.e?3:2}).addTo(map);if(!best[r.n]||r.c.length>best[r.n].c.length)best[r.n]=r});
+ Object.values(best).forEach(r=>{const p=r.c[Math.floor(r.c.length/2)];L.marker([p[1],p[0]],{icon:lbl('shield',SH[r.n]||'SR‑'+r.n),interactive:false,keyboard:false}).addTo(map)});
+ TOWNS.forEach(t=>L.marker([t[1],t[2]],{icon:lbl('town',t[0]),interactive:false,keyboard:false,zIndexOffset:-800}).addTo(map));
+ map.attributionControl.addAttribution('Freeways: Natural Earth');$('mapmsg').hidden=false}
+const pinIcon=rank=>L.divIcon({className:'pinwrap',html:`<span class="pin${rank<=5?' hot':''}">${rank}</span>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-12]});
+function syncMap(){if(!map)return;
+ const top=rows.slice(0,25),rest=rows.slice(25),tI=new Set(top.map(r=>r.o.i)),rI=new Set(rest.map(r=>r.o.i));
+ for(const [i,m] of markers)if(!tI.has(i)){m.remove();markers.delete(i)}
+ for(const [i,d] of dots)if(!rI.has(i)){d.remove();dots.delete(i)}
+ top.forEach((r,j)=>{const o=r.o,rank=j+1;let m=markers.get(o.i);
+  if(!m){m=L.marker([o.lat,o.lng],{icon:pinIcon(rank),keyboard:true,riseOnHover:true});m._rk=rank;m.bindPopup(()=>popupHtml(o.i),POP);
+   m.on('click',()=>pinClicked(o.i));m.on('mouseover',()=>$('h'+o.i)?.classList.add('pinhl'));m.on('mouseout',()=>$('h'+o.i)?.classList.remove('pinhl'));m.addTo(map);markers.set(o.i,m)}
+  else if(m._rk!==rank){m._rk=rank;m.setIcon(pinIcon(rank))}
+  m.setZIndexOffset(hlId===o.i?5000:(26-rank)*10);
+  const el=m.getElement();if(el){el.setAttribute('aria-label',`Rank ${rank}: ${addr(o)}, ${o.city}`);el.classList.toggle('hl',hlId===o.i)}});
+ rest.forEach(r=>{if(dots.has(r.o.i))return;const d=L.circleMarker([r.o.lat,r.o.lng],{radius:5,className:'dot',weight:1.5});d.bindPopup(()=>popupHtml(r.o.i),POP);d.addTo(map);dots.set(r.o.i,d)});
+ lastTop=top;
+ const fk=['S','T','C'].map(t=>$('t-'+t).checked?1:0).join('')+$('minba').value+$('maxhoa').value+$('area').value+$('maxd').value+$('maxp').value;
+ if(fk!==fitKey){fitKey=fk;pendingFit=true}
+ if(pendingFit&&mapW>0)doFit()}
+function doFit(){pendingFit=false;if(!map)return;const pts=lastTop.map(r=>[r.o.lat,r.o.lng]);if(['all','ev'].includes($('area').value)&&+$('maxd').value>=8)pts.push(HUB);if(!pts.length)return;map.fitBounds(L.latLngBounds(pts),{padding:[34,34],maxZoom:13,animate:false})}
+function highlight(i){if(hlId===i)return;const prev=hlId;hlId=i;
+ [prev,i].forEach(id=>{if(id==null)return;const m=markers.get(id);if(m){m.getElement()?.classList.toggle('hl',id===i);m.setZIndexOffset(id===i?5000:(26-(m._rk||25))*10)}else dots.get(id)?.getElement()?.classList.toggle('hl',id===i)})}
+function pinClicked(i){highlight(i);if(WIDE.matches){const li=$('h'+i);if(li)li.scrollIntoView({block:'center',behavior:smooth()})}}
+function showOnMap(i){if(!map)return;if(!WIDE.matches)setView('map');
+ requestAnimationFrame(()=>{map.invalidateSize({pan:false});const l=markers.get(i)||dots.get(i);if(!l)return;pendingFit=false;
+  map.setView(l.getLatLng(),Math.max(map.getZoom(),14),{animate:!RM.matches});highlight(i);l.openPopup()})}
+
+/* ---------- Views, navigation ---------- */
+const fab=$('viewbtn');
+function setView(v,scroll=true){state.view=v;const narrow=!WIDE.matches;document.body.classList.toggle('mapview',v==='map'&&narrow);
+ fab.querySelector('span').textContent=v==='map'?'Show List':'Show Map';fab.setAttribute('aria-expanded',v==='map');
+ if(scroll&&narrow)$(v==='map'?'mapcol':'ranked').scrollIntoView({block:'start',behavior:'auto'});
+ if(v==='map'&&map)requestAnimationFrame(()=>map.invalidateSize({pan:false}));writeURL()}
+WIDE.addEventListener('change',()=>{document.body.classList.toggle('mapview',state.view==='map'&&!WIDE.matches);if(map)requestAnimationFrame(()=>map.invalidateSize({pan:false}))});
+new IntersectionObserver(es=>fab.classList.toggle('show',es[0].isIntersecting),{rootMargin:'-30% 0px -20% 0px'}).observe($('ranked'));
+fab.addEventListener('click',()=>setView(state.view==='map'?'list':'map'));
+function goTo(i){const e=cur.get(i);if(!e)return;if(e.pos>25)state.all=true;state.open.add(i);map?.closePopup();
+ if(state.view==='map'&&!WIDE.matches)setView('list',false);render();const li=$('h'+i);if(!li)return;
+ if(e.pos>25){li.scrollIntoView({block:'start'});requestAnimationFrame(()=>li.scrollIntoView({block:'start'}))}else li.scrollIntoView({block:'start',behavior:smooth()});li.querySelector('[data-open]')?.focus({preventScroll:true});li.querySelector('.c-det')?.classList.add('anim')}
+function toggleOpen(i){const was=state.open.has(i);was?state.open.delete(i):state.open.add(i);render();const li=$('h'+i);li?.querySelector('[data-open]')?.focus({preventScroll:true});if(!was&&!RM.matches)li?.querySelector('.c-det')?.classList.add('anim')}
+function syncPresets(){const w=W().join();document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',PRE[b.dataset.p].join()===w))}
+const FDEF={'t-S':true,'t-T':true,'t-C':true,minba:'2',maxhoa:'9999',area:'all',maxd:'99',maxp:'325000',sort:'s'};
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-goto]')){goTo(+b.dataset.goto);return}
+ if(b=t.closest('[data-open]')){toggleOpen(+b.dataset.open);return}
+ if(b=t.closest('[data-map]')){showOnMap(+b.dataset.map);return}
+ if(b=t.closest('[data-nav]')){navGal(b);return}
+ if(b=t.closest('[data-reset]')){for(const k in FDEF){const el=$(k);if(el.type==='checkbox')el.checked=FDEF[k];else el.value=FDEF[k]}render();return}
+ if(b=t.closest('[data-p]')){PRE[b.dataset.p].forEach((v,j)=>$('w-'+WK[j]).value=v);syncPresets();render()}});
+$('list').addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c)highlight(+c.dataset.i)});
+$('list').addEventListener('pointerleave',()=>highlight(null));
+$('list').addEventListener('focusin',e=>{const c=e.target.closest('.card');if(c)highlight(+c.dataset.i)});
+$('showall').addEventListener('click',()=>{state.all=!state.all;render()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.rent!=null){const i=+t.dataset.rent;state.rent[i]={R:$('r'+i).value,v:$('v'+i).value,g:$('g'+i).value};const o=homes[i];$('rl'+i).innerHTML=rentLater(o,calc(o,A(),W()));return}
+ if(t.id==='down')$('down-r').value=t.value;if(t.id==='down-r')$('down').value=t.value;
+ if(t.id.startsWith('w-'))syncPresets();
+ if(t.closest('#tune'))schedule()});
+document.addEventListener('change',e=>{if(e.target.closest('.filters')||e.target.id==='basis')render()});
+document.addEventListener('load',e=>{const g=e.target.tagName==='IMG'&&e.target.closest('.gal');if(g)g.dataset.ok=1},true);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const g=t.closest('.gal');
+ if(g){if(!g.dataset.ok&&t===g.querySelector('.track img'))g.classList.add('off');else{t.hidden=true;updCount(g)}return}
+ t.closest('[data-img]')?.classList.add('noimg');t.hidden=true},true);
+
+/* ---------- URL state ---------- */
+const DEF={down:'25000',rate:'7.23',grow:'2',basis:'offer',minba:'2',maxhoa:'9999',area:'all',maxd:'99',maxp:'325000',sort:'s'};
+let urlT=0;
+function writeURL(){clearTimeout(urlT);urlT=setTimeout(()=>{try{const p=new URLSearchParams();
+ for(const k in DEF){const v=$(k).value;if(String(+v===+v&&v!==''?+v:v)!==String(+DEF[k]===+DEF[k]?+DEF[k]:DEF[k]))p.set(k,v)}
+ const w=W().join(',');if(w!==PRE.bal.join(','))p.set('w',w);
+ const ty=['S','T','C'].filter(x=>$('t-'+x).checked).join('');if(ty!=='STC')p.set('types',ty||'none');
+ if(state.all)p.set('all','1');if(state.open.size)p.set('open',[...state.open].join('.'));if(state.view==='map')p.set('view','map');
+ const q=p.toString();history.replaceState(null,'',(q?'?'+q:location.pathname)+location.hash)}catch(err){}},300)}
+function readURL(){let p;try{p=new URLSearchParams(location.search)}catch(err){return}
+ for(const k in DEF){const v=p.get(k);if(v==null)continue;const el=$(k);el.value=v;if(el.tagName==='SELECT'&&el.value!==v)el.value=DEF[k]}
+ if(p.get('down'))$('down-r').value=$('down').value;
+ const w=(p.get('w')||'').split(',').map(Number);if(w.length===6&&w.every(x=>x>=0&&x<=60))WK.forEach((k,j)=>$('w-'+k).value=w[j]);
+ const ty=p.get('types');if(ty)['S','T','C'].forEach(x=>$('t-'+x).checked=ty.includes(x));
+ state.all=p.get('all')==='1';(p.get('open')||'').split('.').filter(Boolean).map(Number).filter(i=>homes[i]).forEach(i=>state.open.add(i));
+ if(p.get('view')==='map')state.view='map'}
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows.map((r,j)=>({Rank:j+1,Address:addr(r.o),City:r.o.city,Type:TYPE[r.o.t],Beds:r.o.bd,Baths:r.o.ba,SqFt:r.o.sf,'Asking':r.o.p,'Suggested offer':r.c.of.price,'Fair value':r.o.est,'Below value %':Math.round(r.c.gap*100),'Monthly all-in':Math.round(r.c.total),'Miles to 60/202':+r.o.dH.toFixed(1),Score:Math.round(r.c.s),Listing:r.o.url}))));
+
+/* ---------- Start ---------- */
+{const a={down:25000,rate:.0723,grow:.02,basis:'list'},w=PRE.bal,g=homes.map(o=>({o,c:calc(o,a,w)})).sort((x,y)=>y.c.s-x.c.s).slice(0,10).map(r=>r.o.est?(r.o.est-r.o.p-r.o.rehab)/r.o.est:0).filter(x=>x>0);
+ if(g.length)$('lede-gap').textContent=`At asking price, today’s top 10 sit ${Math.round(Math.min(...g)*100)}–${Math.round(Math.max(...g)*100)}% below what similar homes nearby just sold for, before you negotiate.`}
+readURL();syncPresets();initMap();render();if(state.view==='map')setView('map',false);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
